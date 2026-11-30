@@ -6,7 +6,8 @@ import { Clock, Loader2, Mail } from "lucide-react";
 import { buttonStyles } from "@/components/ui/button";
 import { Confetti } from "@/components/ui/playful";
 import type { RegistrationBatch } from "@/lib/services/registration";
-import { resendRegistrationEmail } from "@/lib/services/registration-email";
+import { resendRegistrationEmail, updateRegistrationEmail } from "@/lib/services/registration-email";
+import { isEmail } from "@/lib/utils/validation";
 import type { EventView } from "@/lib/types";
 import { formatDateRange } from "@/lib/utils/date";
 import { formatRupiah } from "@/lib/utils/format";
@@ -25,7 +26,7 @@ export function RegistrationReceipt({
   event,
   batch,
   parentName,
-  email,
+  email: initialEmail,
 }: {
   event: EventView;
   batch: RegistrationBatch;
@@ -45,6 +46,36 @@ export function RegistrationReceipt({
 
   const [resend, setResend] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [resendMessage, setResendMessage] = useState("");
+  // Alamat yang sedang berlaku; berubah kalau pelanggan membetulkan salah ketik.
+  const [email, setEmail] = useState(initialEmail);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(initialEmail);
+  const [editError, setEditError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function handleSaveEmail() {
+    const value = draft.trim();
+    if (!isEmail(value)) {
+      setEditError("Isi alamat email yang benar, contoh: nama@gmail.com.");
+      return;
+    }
+    setSaving(true);
+    setEditError("");
+    const result = await updateRegistrationEmail(lead.accessToken ?? "", value);
+    setSaving(false);
+    if (!result.ok) {
+      setEditError(result.error);
+      return;
+    }
+    setEmail(result.email);
+    setEditing(false);
+    setResend(result.sent ? "sent" : "error");
+    setResendMessage(
+      result.sent
+        ? "Email diperbarui. Tagihan sudah dikirim ulang ke alamat yang baru."
+        : "Email diperbarui, tetapi pengiriman belum berhasil. Tekan Kirim ulang email.",
+    );
+  }
 
   async function handleResend() {
     setResend("sending");
@@ -89,20 +120,94 @@ export function RegistrationReceipt({
           </span>
           <div className="min-w-0 text-sm">
             <p className="font-bold text-ink">Email dikirim ke</p>
-            <p className="font-semibold text-brand [overflow-wrap:anywhere]">{email}</p>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted">
-              Belum masuk dalam beberapa menit? Cek folder Spam atau Promosi.
-            </p>
-            <button
-              type="button"
-              onClick={() => void handleResend()}
-              disabled={resend === "sending"}
-              className="mt-1.5 inline-flex min-h-9 items-center gap-1.5 text-xs font-bold text-brand hover:underline disabled:opacity-60"
-            >
-              {resend === "sending" ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
-              Kirim ulang email
-            </button>
-            {resendMessage ? (
+            {editing ? (
+              <div className="mt-1.5">
+                <label htmlFor="change-email" className="sr-only">
+                  Alamat email yang benar
+                </label>
+                <input
+                  id="change-email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  autoFocus
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void handleSaveEmail();
+                    }
+                  }}
+                  disabled={saving}
+                  aria-invalid={editError ? true : undefined}
+                  className="block min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-[0.9375rem] text-ink focus:border-brand focus:outline-none"
+                />
+                <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                  Setelah disimpan, tagihan dikirim ulang ke alamat ini.
+                </p>
+                {editError ? (
+                  <p role="alert" className="mt-1.5 text-xs font-semibold text-brand-ink">
+                    {editError}
+                  </p>
+                ) : null}
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleSaveEmail()}
+                    disabled={saving}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-pill bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-dark disabled:opacity-60"
+                  >
+                    {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+                    Simpan &amp; kirim
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditing(false);
+                      setEditError("");
+                      setDraft(email);
+                    }}
+                    disabled={saving}
+                    className="inline-flex min-h-10 items-center rounded-pill border border-line px-4 text-sm font-semibold text-ink-soft hover:border-brand/40 hover:text-brand"
+                  >
+                    Batal
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className="font-semibold text-brand [overflow-wrap:anywhere]">{email}</p>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                  Belum masuk dalam beberapa menit? Cek folder Spam atau Promosi.
+                </p>
+                <div className="mt-1 flex flex-wrap gap-x-4">
+                  <button
+                    type="button"
+                    onClick={() => void handleResend()}
+                    disabled={resend === "sending"}
+                    className="inline-flex min-h-9 items-center gap-1.5 text-xs font-bold text-brand hover:underline disabled:opacity-60"
+                  >
+                    {resend === "sending" ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
+                    Kirim ulang email
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraft(email);
+                      setEditError("");
+                      setEditing(true);
+                    }}
+                    className="inline-flex min-h-9 items-center text-xs font-bold text-brand hover:underline"
+                  >
+                    Salah ketik? Ubah email
+                  </button>
+                </div>
+              </>
+            )}
+            {resendMessage && !editing ? (
               <p
                 role={resend === "error" ? "alert" : "status"}
                 className={`text-xs font-semibold ${resend === "error" ? "text-brand-ink" : "text-pine-dark"}`}
