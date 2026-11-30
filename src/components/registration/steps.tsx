@@ -36,7 +36,7 @@ export function StepProgress({
               </span>
               <span
                 className={cn(
-                  "w-full truncate text-center text-[0.6875rem] font-semibold sm:text-xs",
+                  "w-full truncate text-center text-xs font-semibold",
                   active ? "text-ink" : "text-muted",
                 )}
               >

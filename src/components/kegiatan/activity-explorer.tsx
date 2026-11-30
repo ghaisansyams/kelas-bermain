@@ -72,7 +72,7 @@ export function ActivityExplorer({ activities }: { activities: ActivityRecord[] 
           }
         />
       ) : (
-        <div key={category} className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div key={category} className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((activity, index) => (
             <div
               key={activity.id}
@@ -112,7 +112,7 @@ function Chip({
       {label}
       <span
         className={cn(
-          "rounded-pill px-1.5 py-0.5 text-[0.6875rem] font-bold tabular-nums",
+          "rounded-pill px-1.5 py-0.5 text-xs font-bold tabular-nums",
           active ? "bg-white/20 text-white" : "bg-surface text-muted",
         )}
       >

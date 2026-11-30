@@ -142,7 +142,7 @@ export default async function AdminCertificatesPage({
         />
       </FilterBar>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Anak" value={String(rows.length)} hint={eventTitle} />
         <StatCard label="Sertifikat terbit" value={String(issued)} />
         <StatCard label="Siap diterbitkan" value={String(ready)} />

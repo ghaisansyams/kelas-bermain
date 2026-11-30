@@ -19,12 +19,11 @@ export interface HomeHeroContent {
   /** Word inside `title` rendered in the brand colour. */
   highlight: string;
   description: string;
-  primaryCtaLabel: string;
-  primaryCtaHref: string;
-  secondaryCtaLabel: string;
-  secondaryCtaHref: string;
   statValue: string;
   statLabel: string;
+  /** Teks banner saat belum ada event tayang. */
+  emptyTitle: string;
+  emptyDescription: string;
 }
 
 export interface SectionHeadingContent {
@@ -51,12 +50,11 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
     highlight: "bermain",
     description:
       "Aktivitas kreatif dan edukatif untuk anak usia 3–15 tahun di Jabodetabek. Satu hari penuh pengalaman baru — dari jadi pemadam cilik sampai membuat cokelat sendiri.",
-    primaryCtaLabel: "Lihat Event",
-    primaryCtaHref: "/event",
-    secondaryCtaLabel: "Daftar Kelas",
-    secondaryCtaHref: "/event",
     statValue: "Jabodetabek",
     statLabel: "Area kegiatan",
+    emptyTitle: "Segera hadir",
+    emptyDescription:
+      "Jadwal kelas berikutnya sedang kami siapkan. Ikuti kabar terbarunya di halaman Update.",
   },
   eventsTeaser: EVENTS_TEASER_HEADING,
 };

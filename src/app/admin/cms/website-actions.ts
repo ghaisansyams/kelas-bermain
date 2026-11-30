@@ -502,48 +502,6 @@ export async function saveHeroSlidesAction(formData: FormData) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Event placement — the events table stays the source of truth         */
-/* ------------------------------------------------------------------ */
-
-/**
- * Sets only where an event appears. Nothing about the event itself is edited
- * or copied here, so the CMS and the ERP can never disagree about a date or
- * a price.
- */
-export async function setEventPlacementAction(formData: FormData) {
-  await requireAdmin();
-  const eventId = String(formData.get("eventId") ?? "");
-  if (!eventId) back("events", "error");
-
-  const flag = (key: string) => formData.getAll(key).pop() === "true";
-  const placement = {
-    featured: flag("featured"),
-    show_on_event_page: flag("showOnEventPage"),
-    show_in_history: flag("showInHistory"),
-  };
-
-  let failed = false;
-  try {
-    await db.events.update({ where: { id: eventId }, data: placement });
-  } catch {
-    failed = true;
-  }
-  if (failed) back("events", "error");
-
-  await logActivity(
-    placement.featured ? "EVENT_FEATURED" : "EVENT_UNFEATURED",
-    "events",
-    eventId,
-    null,
-    placement,
-  );
-
-  revalidatePublic();
-  revalidatePath("/admin/cms");
-  back("events", "published");
-}
-
-/* ------------------------------------------------------------------ */
 /* Certificate Designer                                                */
 /* ------------------------------------------------------------------ */
 

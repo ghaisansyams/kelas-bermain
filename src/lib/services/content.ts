@@ -1,7 +1,6 @@
 import "server-only";
 
 import { activities } from "@/data/activities";
-import { events as catalogueEvents } from "@/data/events";
 import { getCmsGallery, getCmsTestimonials } from "@/lib/services/cms-content";
 import { getGalleryDriveSettings } from "@/lib/services/gallery-settings";
 import { db } from "@/lib/db";
@@ -81,10 +80,9 @@ function sortEvents(a: EventView, b: EventView): number {
 }
 
 /**
- * Events now live in the database so the admin can edit them. The static
- * catalogue in src/data/events.ts stays as the fallback: an empty table, a
- * missing env var or a database hiccup shows the same classes the site has
- * always shown instead of an empty page.
+ * Event hanya berasal dari database dan diatur admin. Tidak ada katalog
+ * contoh sebagai cadangan: tabel kosong, semua event disembunyikan, atau
+ * database tidak terjangkau berarti daftar kosong, bukan data palsu.
  */
 async function loadEventRecords(): Promise<EventRecord[]> {
   try {
@@ -94,8 +92,6 @@ async function loadEventRecords(): Promise<EventRecord[]> {
       where: { status: { in: ["PUBLISHED", "ONGOING", "COMPLETED", "CANCELLED"] } },
       orderBy: { start_date: "asc" },
     });
-    if (rows.length === 0) return catalogueEvents.filter((event) => event.published);
-
     // Prisma mengirim tanggal sebagai objek Date.
     // Seluruh aplikasi memperlakukan tanggal event sebagai "YYYY-MM-DD", jadi
     // diseragamkan di sini daripada menyebar penyesuaian ke setiap pemakai.
@@ -107,7 +103,7 @@ async function loadEventRecords(): Promise<EventRecord[]> {
       }))
       .map((row) => rowToEventRecord(row as unknown as EventRow));
   } catch {
-    return catalogueEvents.filter((event) => event.published);
+    return [];
   }
 }
 
@@ -121,10 +117,8 @@ export async function getUpcomingEvents(
   now: Date = new Date(),
 ): Promise<EventView[]> {
   const all = await getEvents(now);
-  const upcoming = all.filter((event) => event.lifecycle !== "past");
-  // Fall back to the most recent events so the home page is never empty.
-  const list = upcoming.length > 0 ? upcoming : all;
-  return list.slice(0, limit);
+  // Hanya yang berlangsung atau akan datang; kalau tidak ada, hasilnya kosong.
+  return all.filter((event) => event.lifecycle !== "past").slice(0, limit);
 }
 
 /**

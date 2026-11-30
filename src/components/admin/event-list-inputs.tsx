@@ -75,7 +75,7 @@ export function ListInput({
           >
             <span
               aria-hidden
-              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[0.6875rem] font-bold text-brand"
+              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-brand"
             >
               {index + 1}
             </span>
@@ -276,7 +276,7 @@ export function AboutImagesInput({ initial }: { initial: AboutImageDraft[] }) {
       }
     >
       {images.length > 0 ? (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {images.map((image, index) => (
             <li
               key={image.key}

@@ -1,32 +1,37 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { Clock } from "lucide-react";
+import { Clock, Loader2, Mail } from "lucide-react";
 import { buttonStyles } from "@/components/ui/button";
 import { Confetti } from "@/components/ui/playful";
 import type { RegistrationBatch } from "@/lib/services/registration";
+import { resendRegistrationEmail } from "@/lib/services/registration-email";
 import type { EventView } from "@/lib/types";
 import { formatDateRange } from "@/lib/utils/date";
 import { formatRupiah } from "@/lib/utils/format";
 
 /**
- * "Konfirmasi" step content (the last step of the form). The registration/payment rows are already
- * created by this point (PENDING for a paid class) — this never claims a
- * payment succeeded, since nothing here can actually verify one. Marking a
- * payment PAID is an admin's job, done on the Pembayaran page after the
- * transfer proof has been checked.
+ * Layar "Konfirmasi", langkah terakhir formulir. Pendaftaran dan tagihannya
+ * sudah tercatat (PENDING untuk kelas berbayar); layar ini tidak pernah
+ * mengaku pembayaran berhasil, karena tidak ada yang bisa diverifikasi di
+ * sini. Melunasi adalah pekerjaan admin setelah bukti transfer diperiksa.
+ *
+ * Alurnya: email terkirim -> (kelas berbayar) bukti diunggah lewat tombol di
+ * email -> email lunas dan tiket QR dari tim. Layar ini hanya memberi tahu
+ * bahwa email sudah dikirim; tidak ada tombol pembayaran di sini.
  */
 export function RegistrationReceipt({
   event,
   batch,
   parentName,
-  whatsappUrl,
+  email,
 }: {
   event: EventView;
   batch: RegistrationBatch;
   parentName: string;
-  /** Pesan lengkap ke admin; disusun pemanggil yang memegang data pendaftarnya. */
-  whatsappUrl: string;
+  /** Alamat yang diketik orang tua; email dikirim ke alamat tersimpan yang sama. */
+  email: string;
 }) {
   const lead = batch.registrations[0];
   const isFree = batch.paymentMethod === "NONE";
@@ -38,18 +43,27 @@ export function RegistrationReceipt({
   const savings = Math.max(0, fullPrice - batch.totalAmount);
   const savingsNote = [pricing.discountLabel, pricing.voucher?.label].filter(Boolean).join(" + ");
 
-  // Nothing here is finished yet, so nothing here is green. A tick reads as
-  // "done" to a parent, and the team has not confirmed anything — a paid
-  // class still needs the transfer verified, and a free one still needs the
-  // seat confirmed. Settled is a state only the ERP may declare, and the
-  // parent watches for it on Cek Tiket.
-  const headline = isFree
-    ? "Mohon Tunggu Konfirmasi Pendaftaran"
-    : "Mohon Segera Melakukan Pembayaran";
+  const [resend, setResend] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [resendMessage, setResendMessage] = useState("");
 
+  async function handleResend() {
+    setResend("sending");
+    const result = await resendRegistrationEmail(lead.accessToken ?? "");
+    if (result.ok) {
+      setResend("sent");
+      setResendMessage("Email dikirim ulang. Cek kotak masuk dan folder Spam.");
+    } else {
+      setResend("error");
+      setResendMessage(result.error);
+    }
+  }
+
+  // Tetap kuning, bukan hijau: ini belum selesai. Kelas berbayar masih butuh
+  // transfer yang diverifikasi, dan "lunas" hanya boleh dinyatakan admin.
+  const headline = isFree ? "Pendaftaran Ananda Sudah Kami Terima" : "Satu Langkah Lagi: Selesaikan Pembayaran";
   const standfirst = isFree
-    ? "Registrasi Anda telah berhasil kami terima. Tim Kelas Bermain akan mengonfirmasi ketersediaan tempat, dan status terbarunya dapat Anda pantau melalui halaman Cek Tiket."
-    : "Registrasi Anda telah berhasil kami terima. Mohon segera melakukan pembayaran dan menunggu konfirmasi dari Kelas Bermain. Status terbarunya dapat Anda pantau kapan saja melalui halaman Cek Tiket.";
+    ? "Kelas ini gratis, jadi tidak ada yang perlu dibayar. Konfirmasi dan nomor pendaftaran sudah kami kirim ke email Anda."
+    : "Rincian tagihan dan cara bayar sudah kami kirim ke email Anda. Buka email itu, lalu ikuti langkah di bawah.";
 
   return (
     <div className="space-y-6">
@@ -60,29 +74,53 @@ export function RegistrationReceipt({
           <Clock className="size-8" aria-hidden />
         </span>
         <p className="mt-4 inline-flex items-center gap-1.5 rounded-pill bg-sun-dark/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-sun-dark">
-          Menunggu Konfirmasi
+          {isFree ? "Pendaftaran Diterima" : "Menunggu Pembayaran"}
         </p>
         <h2 className="mt-3 text-2xl font-extrabold text-ink sm:text-3xl">{headline}</h2>
         <p className="mx-auto mt-3 max-w-md text-[0.9375rem] leading-relaxed text-ink-soft">
           {standfirst}
         </p>
 
-        <dl className="mx-auto mt-6 max-w-md space-y-3 rounded-2xl border border-sun/30 bg-surface p-4 text-left text-sm">
+        {/* Email adalah satu-satunya saluran konfirmasi, jadi ditaruh paling
+            menonjol, lengkap dengan jalan keluar kalau tidak masuk. */}
+        <div className="mx-auto mt-6 flex max-w-md items-start gap-3 rounded-2xl border border-sun/30 bg-surface p-4 text-left">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+            <Mail className="size-5" aria-hidden />
+          </span>
+          <div className="min-w-0 text-sm">
+            <p className="font-bold text-ink">Email dikirim ke</p>
+            <p className="font-semibold text-brand [overflow-wrap:anywhere]">{email}</p>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted">
+              Belum masuk dalam beberapa menit? Cek folder Spam atau Promosi.
+            </p>
+            <button
+              type="button"
+              onClick={() => void handleResend()}
+              disabled={resend === "sending"}
+              className="mt-1.5 inline-flex min-h-9 items-center gap-1.5 text-xs font-bold text-brand hover:underline disabled:opacity-60"
+            >
+              {resend === "sending" ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
+              Kirim ulang email
+            </button>
+            {resendMessage ? (
+              <p
+                role={resend === "error" ? "alert" : "status"}
+                className={`text-xs font-semibold ${resend === "error" ? "text-brand-ink" : "text-pine-dark"}`}
+              >
+                {resendMessage}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <dl className="mx-auto mt-4 max-w-md space-y-3 rounded-2xl border border-sun/30 bg-surface p-4 text-left text-sm">
           <Line label="Kelas" value={event.title} />
           <Line label="Tanggal" value={formatDateRange(event.startDate, event.endDate)} />
-          <Line
-            label="Lokasi"
-            value={`${event.location.venue}, ${event.location.city}`}
-          />
+          <Line label="Lokasi" value={`${event.location.venue}, ${event.location.city}`} />
           <Line label="Pendamping" value={parentName} />
-          <Line label="Nomor customer" value={batch.customerNumber} mono />
-          <Line
-            label="Status pembayaran"
-            value={isFree ? "Tidak diperlukan" : "Menunggu konfirmasi"}
-          />
           {!isFree ? (
             <Line
-              label="Total"
+              label="Total bayar"
               value={formatRupiah(batch.totalAmount)}
               // Harga sebelum diskon dicoret kalau ada potongan (affiliate,
               // sibling, group, atau voucher), supaya orang tua melihat
@@ -109,44 +147,50 @@ export function RegistrationReceipt({
           ))}
         </div>
 
-        {/* Tombol Selesai ada di luar kartu ini, di bawah kanan. Yang di sini hanya
-            penjelasannya. */}
-        <p className="mt-5 text-xs leading-relaxed text-muted">
-          {isFree
-            ? "Klik Selesai untuk mengirim rincian pendaftaran ke tim Kelas Bermain lewat WhatsApp. "
-            : "Klik Selesai untuk mengirim rincian pendaftaran dan melakukan pembayaran lewat WhatsApp. "}
-          Simpan nomor pendaftaran di atas. Masukkan nomor tersebut di halaman Cek Tiket untuk
-          melihat status terbaru pendaftaran Anda.
-        </p>
+        {!isFree ? (
+          <ol className="mx-auto mt-5 max-w-md space-y-1.5 text-left text-sm text-ink-soft">
+            <li className="flex gap-2.5">
+              <Step n={1} />
+              <span>Buka email dari Kelas Bermain di kotak masuk Anda.</span>
+            </li>
+            <li className="flex gap-2.5">
+              <Step n={2} />
+              <span>Transfer sesuai total, cantumkan nomor pendaftaran.</span>
+            </li>
+            <li className="flex gap-2.5">
+              <Step n={3} />
+              <span>Klik tombol <strong className="text-ink">Unggah Bukti Transfer</strong> di email, lalu kirim foto buktinya.</span>
+            </li>
+            <li className="flex gap-2.5">
+              <Step n={4} />
+              <span>Tunggu email konfirmasi lunas dan tiket QR dari kami.</span>
+            </li>
+          </ol>
+        ) : null}
       </div>
 
-      {!isFree ? (
-        <p className="text-center text-xs text-muted">
-          Simpan halaman ini atau{" "}
+      {/* Kelas berbayar tidak punya tombol di sini: tagihan, cara bayar, dan tombol
+          unggah bukti ada di email, jadi satu jalan saja yang perlu diikuti.
+          Kelas gratis sudah selesai begitu email terkirim. */}
+      {isFree ? (
+        <div className="flex justify-end">
           <Link
-            href={`/payment/${lead.accessToken}`}
-            className="font-semibold text-brand hover:underline"
+            href="/event"
+            className={buttonStyles({ variant: "secondary", size: "lg", className: "w-full sm:w-auto" })}
           >
-            buka status pendaftaran
-          </Link>{" "}
-          kapan pun untuk melihatnya lagi.
-        </p>
+            Lihat Kelas Lainnya
+          </Link>
+        </div>
       ) : null}
-
-      {/* Selesai membuka WhatsApp ke admin dengan rincian pendaftaran (dan
-          rekening, untuk kelas berbayar). WhatsApp tidak terbuka sendiri saat
-          berpindah dari Data Peserta ke sini; baru terbuka lewat klik ini. */}
-      <div className="flex justify-end">
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonStyles({ size: "lg", className: "w-full sm:w-auto sm:min-w-40" })}
-        >
-          Selesai
-        </a>
-      </div>
     </div>
+  );
+}
+
+function Step({ n }: { n: number }) {
+  return (
+    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-sun-dark/15 text-xs font-bold text-sun-dark">
+      {n}
+    </span>
   );
 }
 

@@ -17,10 +17,6 @@ const EMPTY: EventFormValues = {
   category: "Kegiatan",
   coverSrc: "",
   coverAlt: "",
-  posterSrc: "",
-  posterAlt: "",
-  posterWidth: 0,
-  posterHeight: 0,
   aboutImages: [],
   startDate: "",
   endDate: "",
@@ -43,7 +39,6 @@ const EMPTY: EventFormValues = {
   facilities: [],
   requirements: [],
   certificateAvailable: false,
-  featured: false,
   status: "DRAFT",
 };
 
@@ -60,7 +55,7 @@ export default async function NewEventPage({
     <div className="space-y-5">
       <Link
         href="/admin/events"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-brand"
+        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-muted hover:text-brand"
       >
         <ArrowLeft className="size-4" aria-hidden />
         Kembali ke daftar event

@@ -41,7 +41,7 @@ export default async function PanduanPage() {
       {/* Jump list, so a long page stays navigable on a phone too. */}
       <Card>
         <h2 className="text-xs font-bold uppercase tracking-wider text-muted">Daftar isi</h2>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {GUIDE.map((chapter) => {
             const Icon = ICONS[chapter.icon];
             return (

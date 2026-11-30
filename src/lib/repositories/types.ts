@@ -94,6 +94,7 @@ export interface Customer {
   customerNumber: string;
   fullName: string;
   whatsapp: string;
+  email?: string;
   /** Free-text "Domisili", e.g. "Pekayon, Jakarta Timur". */
   domicile: string;
   /** Legacy split kept for seeded rows; new sign-ups only fill `domicile`. */

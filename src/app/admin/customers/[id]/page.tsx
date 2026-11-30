@@ -115,7 +115,7 @@ export default async function CustomerDetailPage({
     <div className="space-y-5">
       <Link
         href="/admin/customers"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-brand"
+        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-muted hover:text-brand"
       >
         <ArrowLeft className="size-4" aria-hidden />
         Kembali ke daftar peserta
@@ -154,7 +154,7 @@ export default async function CustomerDetailPage({
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Anak" value={String(children.length)} />
         <StatCard label="Registrasi" value={String(registrations.length)} />
         <StatCard label="Total dibayar" value={formatRupiah(paidTotal)} />
@@ -163,7 +163,7 @@ export default async function CustomerDetailPage({
 
       <Card>
         <h2 className="text-base font-extrabold text-ink">Data pendamping</h2>
-        <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+        <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
           <Line label="Domisili" value={customer.domicile || "—"} />
           <Line label="Pekerjaan" value={customer.occupation || "—"} />
           <Line label="Mengetahui dari" value={customer.source || "—"} />

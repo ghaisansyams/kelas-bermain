@@ -82,7 +82,7 @@ export const GUIDE: GuideChapter[] = [
       },
       {
         title: "Foto Tentang Event dan daftar ketentuan",
-        body: "Bagian Foto Tentang Event mengisi gambar di atas deskripsi pada halaman event, maksimal 4 foto. Kalau dikosongkan, dipakai foto bawaan kategori. Rundown, fasilitas, ketentuan peserta, dan catatan pendaftaran diisi satu kolom per item: tekan Tambah atau Enter untuk menambah baris, ikon tempat sampah untuk menghapus.",
+        body: "Bagian Foto Tentang Event mengisi gambar di atas deskripsi pada halaman event, maksimal 4 foto. Kalau dikosongkan, dipakai foto bawaan kategori. Kegiatan, Benefits, ketentuan peserta, dan rundown diisi satu kolom per item: tekan Tambah atau Enter untuk menambah baris, ikon tempat sampah untuk menghapus.",
       },
     ],
   },

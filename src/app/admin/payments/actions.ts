@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, requireRole } from "@/lib/admin/auth";
 import { asAdmin } from "@/lib/admin/actor";
+import { sendPaymentConfirmed, sendPaymentRejected } from "@/lib/services/notify";
+import { syncPackagePaymentStatus } from "@/lib/services/package";
 
 /**
  * Aksi yang memindahkan uang. Semuanya memanggil fungsi database yang
@@ -35,10 +37,16 @@ export async function confirmPaymentAction(formData: FormData) {
 
   if (failed) redirect("/admin/payments?status=error");
 
+  // Satu pembayaran menutup satu paket: anak-anak lain di paket yang sama ikut lunas.
+  await syncPackagePaymentStatus(paymentId).catch(() => undefined);
+
   revalidatePath("/admin/payments");
   revalidatePath("/admin/finance");
   revalidatePath("/admin");
-  redirect("/admin/payments?status=confirmed");
+  // Pembayaran sudah tercatat lunas; email hanya pemberitahuan, jadi
+  // kegagalannya tidak membatalkan apa pun. Hasilnya ditampilkan ke admin.
+  const mail = await sendPaymentConfirmed(paymentId);
+  redirect(`/admin/payments?status=confirmed&mail=${mail}`);
 }
 
 /** Membalik pembayaran yang sudah lunas hanya untuk SUPER_ADMIN, dan selalu butuh alasan. */
@@ -58,6 +66,9 @@ export async function refundPaymentAction(formData: FormData) {
   }
 
   if (failed) redirect("/admin/payments?status=error");
+
+  // Refund juga mencabut tiket anak-anak lain di paket yang sama.
+  await syncPackagePaymentStatus(paymentId).catch(() => undefined);
 
   revalidatePath("/admin/payments");
   revalidatePath("/admin/finance");
@@ -88,5 +99,6 @@ export async function rejectPaymentAction(formData: FormData) {
   if (failed) redirect("/admin/payments?status=error");
 
   revalidatePath("/admin/payments");
-  redirect("/admin/payments?status=rejected");
+  const mail = await sendPaymentRejected(paymentId, reason);
+  redirect(`/admin/payments?status=rejected&mail=${mail}`);
 }

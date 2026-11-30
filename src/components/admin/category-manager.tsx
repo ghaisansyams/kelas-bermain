@@ -41,7 +41,7 @@ function CategoryForm({
   const [image, setImage] = useState({ url: initial?.imageUrl ?? "", alt: initial?.imageAlt ?? "" });
 
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-2">
+    <form action={action} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {initial ? <input type="hidden" name="original" value={initial.name} /> : null}
       <input type="hidden" name="imageUrl" value={image.url} />
       <input type="hidden" name="imageAlt" value={image.alt} />
@@ -74,7 +74,7 @@ function CategoryForm({
               onClick={() => setTone(option.value)}
               aria-pressed={tone === option.value}
               title={option.label}
-              className={`rounded-pill p-0.5 ${tone === option.value ? "ring-2 ring-ink ring-offset-2 ring-offset-surface" : ""}`}
+              className={`min-h-9 rounded-pill p-0.5 ${tone === option.value ? "ring-2 ring-ink ring-offset-2 ring-offset-surface" : ""}`}
             >
               <Badge tone={option.value}>{option.label}</Badge>
             </button>
@@ -110,7 +110,7 @@ function CategoryForm({
             <button
               type="button"
               onClick={() => setImage({ url: "", alt: "" })}
-              className="text-xs font-semibold text-muted hover:text-brand"
+              className="inline-flex min-h-9 items-center text-xs font-semibold text-muted hover:text-brand"
             >
               Pakai foto umum
             </button>

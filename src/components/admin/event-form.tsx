@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useFormStatus } from "react-dom";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
@@ -30,10 +30,6 @@ export interface EventFormValues {
   category: string;
   coverSrc: string;
   coverAlt: string;
-  posterSrc: string;
-  posterAlt: string;
-  posterWidth: number;
-  posterHeight: number;
   aboutImages: AboutImageDraft[];
   startDate: string;
   endDate: string;
@@ -56,7 +52,6 @@ export interface EventFormValues {
   facilities: string[];
   requirements: string[];
   certificateAvailable: boolean;
-  featured: boolean;
   status: string;
 }
 
@@ -83,34 +78,6 @@ export function EventForm({
   const [status, setStatus] = useState(initial.status);
   const [askPublish, setAskPublish] = useState(false);
   const [cover, setCover] = useState({ src: initial.coverSrc, alt: initial.coverAlt });
-  const [poster, setPoster] = useState({
-    src: initial.posterSrc,
-    alt: initial.posterAlt,
-    width: initial.posterWidth,
-    height: initial.posterHeight,
-  });
-
-  // Ukuran poster dibaca dari gambarnya sendiri begitu dipilih, supaya halaman
-  // publik tahu bentuknya (tinggi bebas) tanpa admin mengisi angka apa pun.
-  useEffect(() => {
-    if (!poster.src || (poster.width > 0 && poster.height > 0)) return;
-    let cancelled = false;
-    const probe = new window.Image();
-    probe.onload = () => {
-      if (!cancelled) {
-        setPoster((current) =>
-          current.src === poster.src
-            ? { ...current, width: probe.naturalWidth, height: probe.naturalHeight }
-            : current,
-        );
-      }
-    };
-    probe.src = poster.src;
-    return () => {
-      cancelled = true;
-    };
-  }, [poster.src, poster.width, poster.height]);
-
   return (
     <form
       id={formId}
@@ -132,7 +99,7 @@ export function EventForm({
 
       <Card>
         <h2 className="text-base font-extrabold text-ink">Informasi dasar</h2>
-        <div className="mt-4 grid gap-5 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field label="Judul" htmlFor="title" required className="sm:col-span-2">
             <TextInput id="title" name="title" defaultValue={initial.title} required />
           </Field>
@@ -181,7 +148,7 @@ export function EventForm({
       </Card>
 
       <Card>
-        <h2 className="text-base font-extrabold text-ink">Gambar sampul</h2>
+        <h2 className="text-base font-extrabold text-ink">Gambar header</h2>
         <p className="mt-1 text-sm text-muted">
           Seret gambar dari laptop ke kotak ini, atau pakai tombol Unggah.
         </p>
@@ -190,7 +157,7 @@ export function EventForm({
           banner diatur Otomatis). Paling pas foto landscape, sekitar 1200 × 1000 px.
         </ShownIn>
         <ImageDropArea
-          className="mt-4 grid gap-4 sm:grid-cols-[12rem_1fr]"
+          className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[12rem_1fr]"
           onUploaded={(url, fileName) =>
             setCover((current) => ({ src: url, alt: current.alt || fileName }))
           }
@@ -230,7 +197,7 @@ export function EventForm({
         <h2 className="text-base font-extrabold text-ink">Foto Tentang Event</h2>
         <p className="mt-1 text-sm text-muted">
           Tampil di bagian &ldquo;Tentang Event&rdquo; di halaman detail, di atas deskripsi. Pakai foto
-          yang berbeda dari gambar sampul. Maksimal 4 foto. Ukuran ideal{" "}
+          yang berbeda dari gambar header. Maksimal 4 foto. Ukuran ideal{" "}
           <strong className="font-semibold text-ink">1350 × 1080 px</strong> (rasio 5:4); foto
           dengan ukuran lain dipotong dari tengah, seperti yang terlihat di pratinjau.
         </p>
@@ -241,69 +208,8 @@ export function EventForm({
       </Card>
 
       <Card>
-        <h2 className="text-base font-extrabold text-ink">Banner / Poster panjang</h2>
-        <p className="mt-1 text-sm text-muted">
-          Gambar panjang (poster resmi dari tim desain) yang tampil utuh, tidak dipotong, di
-          halaman detail event, di bawah Tentang Event. Ukuran yang disarankan{" "}
-          <strong className="font-semibold text-ink">lebar 1080 px</strong>; tingginya bebas,
-          misalnya 1080 × 1350 atau 1080 × 1920 px. Kosongkan kalau event ini tidak punya poster.
-        </p>
-        <ShownIn>Halaman detail event saja, bukan di kartu event maupun banner beranda.</ShownIn>
-        <ImageDropArea
-          className="mt-4 grid gap-4 sm:grid-cols-[12rem_1fr]"
-          onUploaded={(url, fileName) =>
-            setPoster((current) => ({ ...current, src: url, alt: current.alt || fileName }))
-          }
-        >
-          <input type="hidden" name="posterSrc" value={poster.src} />
-          <input type="hidden" name="posterWidth" value={poster.width} />
-          <input type="hidden" name="posterHeight" value={poster.height} />
-          <div className="space-y-2">
-            <div className="max-h-72 overflow-hidden rounded-xl border border-line bg-canvas-deep">
-              {poster.src ? (
-                // eslint-disable-next-line @next/next/no-img-element -- admin preview
-                <img src={poster.src} alt="" className="mx-auto max-h-72 w-full object-contain" />
-              ) : (
-                <span className="flex aspect-[4/5] items-center justify-center text-xs text-muted">
-                  Belum ada poster
-                </span>
-              )}
-            </div>
-            <MediaPicker
-              folder="events"
-              value={poster.src}
-              onChange={(url, altText) =>
-                setPoster((current) => ({
-                  src: url,
-                  alt: altText || current.alt,
-                  // Ukuran asli dibaca dari gambarnya, di effect di atas.
-                  width: url === current.src ? current.width : 0,
-                  height: url === current.src ? current.height : 0,
-                }))
-              }
-              label={poster.src ? "Ganti poster" : "Pilih poster"}
-            />
-          </div>
-          <Field label="Teks alternatif poster" htmlFor="posterAlt">
-            <TextInput
-              id="posterAlt"
-              name="posterAlt"
-              value={poster.alt}
-              onChange={(event) => setPoster((current) => ({ ...current, alt: event.target.value }))}
-            />
-          </Field>
-        </ImageDropArea>
-        {poster.width > 0 && poster.width < 1000 ? (
-          <p className="mt-3 text-xs font-medium text-sun-dark">
-            Lebar poster ini {poster.width} px, di bawah 1080 px yang disarankan. Di layar besar
-            tulisannya bisa terlihat kurang tajam.
-          </p>
-        ) : null}
-      </Card>
-
-      <Card>
         <h2 className="text-base font-extrabold text-ink">Jadwal & lokasi</h2>
-        <div className="mt-4 grid gap-5 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field label="Tanggal mulai" htmlFor="startDate" required>
             <TextInput id="startDate" name="startDate" type="date" defaultValue={initial.startDate} required />
           </Field>
@@ -333,7 +239,7 @@ export function EventForm({
 
       <Card>
         <h2 className="text-base font-extrabold text-ink">Kuota & biaya</h2>
-        <div className="mt-4 grid gap-5 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field label="Usia minimum" htmlFor="ageMin">
             <TextInput id="ageMin" name="ageMin" type="number" defaultValue={String(initial.ageMin)} />
           </Field>
@@ -376,28 +282,32 @@ export function EventForm({
         <h2 className="text-base font-extrabold text-ink">Detail kegiatan</h2>
         <div className="mt-4 grid gap-5">
           <Field
-            label="Catatan pendaftaran"
+            label="Kegiatan"
             htmlFor="registrationNotes-0"
-            hint="Tampil di halaman event, di bawah deskripsi dan di atas rundown (bukan di kartu biaya). Contoh: Biaya sudah termasuk makan siang."
+            hint="Tampil di halaman event dengan judul Kegiatan, di bawah Tentang Event. Satu kolom satu kegiatan, contoh: Menanam bibit di kebun."
           >
             <ListInput
               name="registrationNotes"
               initial={initial.registrationNotes}
-              itemLabel="Catatan"
-              addLabel="Tambah catatan"
+              itemLabel="Kegiatan"
+              addLabel="Tambah kegiatan"
             />
           </Field>
-          <Field label="Rundown" htmlFor="agendaTime-0" hint="Tampil sebagai &ldquo;Rundown&rdquo; di halaman event. Jam di kolom kiri, kegiatan di kolom kanan.">
+          <Field label="Rundown" htmlFor="agendaTime-0" hint="Tampil sebagai &ldquo;Rundown&rdquo; di halaman event, di bawah Ketentuan Peserta. Jam di kolom kiri, kegiatan di kolom kanan.">
             <AgendaInput initial={initial.agenda} />
           </Field>
-          <Field label="Fasilitas" htmlFor="facilities-0">
+          <Field
+            label="Benefits"
+            htmlFor="facilities-0"
+            hint="Tampil di halaman event dengan judul Benefits, tepat di bawah Kegiatan. Contoh: Snack dan air mineral."
+          >
             <ListInput
               name="facilities"
               initial={initial.facilities}
               placeholder="Contoh: Snack dan air mineral"
-              itemLabel="Fasilitas"
+              itemLabel="Benefit"
               compact
-              addLabel="Tambah fasilitas"
+              addLabel="Tambah benefit"
             />
           </Field>
           <Field
@@ -428,10 +338,6 @@ export function EventForm({
           <PublishChoice status={status} onChange={setStatus} />
         )}
         <div className="mt-5 flex flex-col gap-3">
-          <label className="flex items-center gap-2 text-sm font-semibold text-ink">
-            <input type="checkbox" name="featured" defaultChecked={initial.featured} className="size-4" />
-            Tampilkan sebagai unggulan
-          </label>
           <label className="flex items-center gap-2 text-sm font-semibold text-ink">
             <input
               type="checkbox"
@@ -508,7 +414,7 @@ function PublishChoice({ status, onChange }: { status: string; onChange: (value:
 
   return (
     <div className="mt-4 space-y-3">
-      <div role="radiogroup" aria-label="Tampil di website" className="grid gap-3 sm:grid-cols-2">
+      <div role="radiogroup" aria-label="Tampil di website" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {CHOICES.map((choice) => {
           const active = status === choice.value;
           const Icon = choice.icon;

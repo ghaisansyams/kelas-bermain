@@ -20,7 +20,7 @@ export const siteConfig = {
   description:
     "Kelas Bermain menghadirkan aktivitas kreatif dan edukatif untuk anak usia 3–15 tahun di Jabodetabek — dari jadi pemadam cilik sampai membuat cokelat sendiri.",
   /** Overridden per-environment; falls back to the production domain. */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://kelas-bermain.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://kelasbermain.id",
   locale: "id-ID",
   email: "kelasbermain.id@gmail.com",
   /** Shown only when NEXT_PUBLIC_SHOW_WHATSAPP is on — see KONF-01. */

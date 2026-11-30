@@ -111,7 +111,7 @@ export default async function AdminActivityLogPage() {
                   <Td className="text-xs">
                     {row.entity}
                     {row.entity_id ? (
-                      <span className="block font-mono text-[0.6875rem] text-muted">
+                      <span className="block font-mono text-xs text-muted">
                         {row.entity_id}
                       </span>
                     ) : null}

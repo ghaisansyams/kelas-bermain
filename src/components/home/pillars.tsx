@@ -49,7 +49,7 @@ export function Pillars({
           description={heading.description}
         />
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((pillar, index) => {
             // The CMS stores a free-text icon name, so an unknown value
             // falls back rather than rendering nothing.

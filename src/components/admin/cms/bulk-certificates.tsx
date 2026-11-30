@@ -308,7 +308,7 @@ export function BulkCertificates({ designs }: { designs: Design[] }) {
       {/* 1. Desain */}
       <section className="space-y-3">
         <h4 className="text-xs font-extrabold uppercase tracking-wider text-muted">1. Desain sertifikat</h4>
-        <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
           <label className="block text-xs font-bold text-ink">
             Pakai desain
             <select value={designId} onChange={(e) => chooseDesign(e.target.value)} className={`${inputClass} mt-1`} disabled={running}>
@@ -434,7 +434,7 @@ export function BulkCertificates({ designs }: { designs: Design[] }) {
         <section className="space-y-3">
           <h4 className="text-xs font-extrabold uppercase tracking-wider text-muted">3. Periksa nama dan posisi</h4>
 
-          <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_20rem]">
             <div className="space-y-3">
               <TemplateCanvas
                 config={config}
@@ -505,7 +505,7 @@ export function BulkCertificates({ designs }: { designs: Design[] }) {
                   <button
                     type="button"
                     onClick={() => setPreviewId(longest.id)}
-                    className="text-xs font-semibold text-brand hover:underline"
+                    className="inline-flex min-h-9 items-center text-xs font-semibold text-brand hover:underline"
                   >
                     Lihat nama terpanjang
                   </button>
@@ -530,7 +530,7 @@ export function BulkCertificates({ designs }: { designs: Design[] }) {
               <ul className="max-h-72 divide-y divide-line overflow-y-auto rounded-xl border border-line text-sm">
                 {visible.map((entry, index) => (
                   <li key={entry.id} className={`flex items-center gap-2 px-2.5 py-1.5 ${preview?.id === entry.id ? "bg-brand-soft/50" : ""}`}>
-                    <span className="w-7 shrink-0 text-right text-[0.6875rem] text-muted">{index + 1}</span>
+                    <span className="w-7 shrink-0 text-right text-xs text-muted">{index + 1}</span>
                     <button
                       type="button"
                       onClick={() => setPreviewId(entry.id)}
@@ -552,7 +552,7 @@ export function BulkCertificates({ designs }: { designs: Design[] }) {
                 ))}
               </ul>
               {removed.size > 0 ? (
-                <button type="button" onClick={() => setRemoved(new Set())} className="text-xs font-semibold text-brand hover:underline">
+                <button type="button" onClick={() => setRemoved(new Set())} className="inline-flex min-h-9 items-center text-xs font-semibold text-brand hover:underline">
                   Kembalikan {removed.size} nama yang dibuang
                 </button>
               ) : null}

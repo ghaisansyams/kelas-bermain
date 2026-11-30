@@ -122,7 +122,7 @@ export default async function AdminVouchersPage({
         </Notice>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Total voucher" value={String(rows.length)} />
         <StatCard label="Aktif" value={String(active)} />
         <StatCard label="Total dipakai" value={String(redeemed)} />

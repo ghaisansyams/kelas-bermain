@@ -12,7 +12,6 @@ import {
 import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { events } from "@/data/events";
 import {
   getRegistrationByToken,
   type RegistrationStatusView,
@@ -20,6 +19,8 @@ import {
 import { formatDate } from "@/lib/utils/date";
 import { BankTransferPanel } from "@/components/registration/bank-transfer";
 import { ProofUploadPanel } from "@/components/registration/proof-upload-panel";
+import { TicketCards } from "@/components/registration/ticket-cards";
+import { SentProof } from "@/components/registration/sent-proof";
 import { formatRupiah } from "@/lib/utils/format";
 
 /**
@@ -37,11 +38,16 @@ export function Checkout({ accessToken }: { accessToken: string }) {
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState<RegistrationStatusView | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setView(await getRegistrationByToken(accessToken));
-    setLoading(false);
-  }, [accessToken]);
+  // quiet = muat ulang tanpa mengganti halaman dengan kerangka pemuat, dipakai
+  // setelah mengirim atau mengganti bukti supaya layar tidak berkedip.
+  const load = useCallback(
+    async (quiet = false) => {
+      if (!quiet) setLoading(true);
+      setView(await getRegistrationByToken(accessToken));
+      setLoading(false);
+    },
+    [accessToken],
+  );
 
   useEffect(() => {
     void load();
@@ -71,12 +77,10 @@ export function Checkout({ accessToken }: { accessToken: string }) {
     );
   }
 
-  const event = events.find((e) => e.id === view.eventId);
-
   const summary = (
     <dl className="divide-y divide-line rounded-card border border-line bg-surface text-sm">
-      <Row label="Kelas" value={event?.title ?? "—"} />
-      <Row label="Tanggal" value={event ? formatDate(event.startDate) : "—"} />
+      <Row label="Kelas" value={view.eventTitle || "—"} />
+      <Row label="Tanggal" value={view.eventDate ? formatDate(view.eventDate) : "—"} />
       <Row label="Pendamping" value={view.customerFullName} />
       <Row label="Anak" value={view.childFullName} />
       <Row label="Nomor Pendaftaran" value={view.registrationNumber} mono />
@@ -95,20 +99,38 @@ export function Checkout({ accessToken }: { accessToken: string }) {
     </dl>
   );
 
+  const ticketCards = (
+    <TicketCards
+      tickets={view.tickets}
+      eventTitle={view.eventTitle || "Kelas Bermain"}
+      eventDate={view.eventDate ? formatDate(view.eventDate) : ""}
+      eventVenue={view.eventVenue}
+    />
+  );
+
   if (view.paymentMethod === "NONE") {
     return (
       <div className="space-y-6">
+        <div className="rounded-card border border-pine/25 bg-pine-soft/60 p-6 text-center sm:p-8">
+          <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-pine text-white">
+            <CircleCheckBig className="size-8" aria-hidden />
+          </span>
+          <h2 className="mt-5 text-2xl font-extrabold text-ink sm:text-3xl">
+            Pendaftaran Terkonfirmasi
+          </h2>
+          <p className="mx-auto mt-3 max-w-md text-[0.9375rem] leading-relaxed text-ink-soft">
+            Kelas ini tidak memerlukan pembayaran. Tunjukkan QR di bawah saat tiba di lokasi.
+            Sampai jumpa!
+          </p>
+        </div>
+        {ticketCards}
         {summary}
-        <EmptyState
-          icon={<CircleCheckBig className="size-6" aria-hidden />}
-          title="Kelas ini tidak memerlukan pembayaran"
-          description="Pendaftaran sudah terkonfirmasi. Sampai jumpa di lokasi!"
-          action={
-            <Link href={`/event/${event?.slug ?? ""}`} className={buttonStyles()}>
-              Lihat Detail Kelas
-            </Link>
-          }
-        />
+        <Link
+          href={`/event/${view.eventSlug}`}
+          className={buttonStyles({ variant: "secondary", size: "lg", className: "w-full sm:w-auto" })}
+        >
+          Lihat Detail Kelas
+        </Link>
       </div>
     );
   }
@@ -124,8 +146,8 @@ export function Checkout({ accessToken }: { accessToken: string }) {
             Pembayaran Terverifikasi
           </h2>
           <p className="mx-auto mt-3 max-w-md text-[0.9375rem] leading-relaxed text-ink-soft">
-            Pendaftaran {view.registrationNumber} sudah lunas. Sampai jumpa di{" "}
-            {event?.location.venue}!
+            Pendaftaran {view.registrationNumber} sudah lunas. QR tiket ada di bawah dan juga
+            sudah kami kirim ke emailmu. Sampai jumpa di {view.eventVenue || "lokasi"}!
           </p>
           {view.invoiceNumber ? (
             <p className="mx-auto mt-3 inline-block rounded-xl border border-pine/20 bg-surface px-4 py-2 text-sm font-semibold text-ink">
@@ -134,26 +156,20 @@ export function Checkout({ accessToken }: { accessToken: string }) {
             </p>
           ) : null}
         </div>
+        {ticketCards}
         {summary}
-        <div className="flex flex-col gap-2.5 sm:flex-row">
-          <Link
-            href={`/attendance/${event?.slug ?? ""}`}
-            className={buttonStyles({ size: "lg", className: "w-full sm:w-auto" })}
-          >
-            Check-in Kehadiran
-          </Link>
-          <Link
-            href={`/event/${event?.slug ?? ""}`}
-            className={buttonStyles({ variant: "secondary", size: "lg", className: "w-full sm:w-auto" })}
-          >
-            Detail Kelas
-          </Link>
-        </div>
+        <Link
+          href={`/event/${view.eventSlug}`}
+          className={buttonStyles({ variant: "secondary", size: "lg", className: "w-full sm:w-auto" })}
+        >
+          Detail Kelas
+        </Link>
       </div>
     );
   }
 
-  const rejected = view.paymentStatus === "FAILED";
+  // Database mencatat penolakan admin sebagai REJECTED; FAILED hanya sisa data lama.
+  const rejected = view.paymentStatus === "REJECTED" || view.paymentStatus === "FAILED";
   const waiting = view.paymentStatus === "WAITING_VERIFICATION";
 
   if (waiting) {
@@ -171,7 +187,9 @@ export function Checkout({ accessToken }: { accessToken: string }) {
           </h2>
           <p className="mx-auto mt-3 max-w-md text-[0.9375rem] leading-relaxed text-ink-soft">
             Bukti transfermu sudah kami terima dan sedang diperiksa tim Kelas Bermain.
-            Konfirmasinya kami kirim lewat WhatsApp, biasanya pada jam kerja.
+            Tanda terimanya sudah kami kirim ke emailmu. Hasil pemeriksaan menyusul lewat email
+            juga, biasanya pada jam kerja. Periksa foto yang terkirim di bawah; kalau salah, kamu
+            masih bisa menggantinya.
           </p>
           <p className="mx-auto mt-4 inline-block rounded-xl border border-sun/30 bg-surface px-4 py-2 text-sm font-semibold text-ink">
             Nomor pendaftaran:{" "}
@@ -181,6 +199,18 @@ export function Checkout({ accessToken }: { accessToken: string }) {
             Simpan nomor itu. Kapan pun kamu ingin tahu statusnya, cek lewat menu Cek Tiket.
           </p>
         </div>
+
+        {view.proof ? (
+          <SentProof
+            accessToken={accessToken}
+            amount={view.amount}
+            proof={view.proof}
+            onReplaced={() => {
+              void load(true);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+        ) : null}
 
         {summary}
 
@@ -213,36 +243,40 @@ export function Checkout({ accessToken }: { accessToken: string }) {
       {summary}
 
       {rejected ? (
-        <p
+        <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-brand/30 bg-brand-soft p-4 text-sm font-medium text-brand-ink"
+          className="rounded-xl border border-brand/30 bg-brand-soft p-4 text-sm text-brand-ink"
         >
-          <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
-          Bukti transfer sebelumnya belum bisa diverifikasi. Silakan kirim ulang lewat
-          WhatsApp di bawah.
-        </p>
+          <p className="flex items-start gap-2 font-bold">
+            <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+            Bukti transfer sebelumnya belum bisa diverifikasi.
+          </p>
+          {view.rejectionReason ? (
+            <p className="mt-1.5 pl-6 font-medium">Alasan dari tim: {view.rejectionReason}</p>
+          ) : null}
+          <p className="mt-1.5 pl-6 font-medium">Silakan unggah ulang buktinya di bawah.</p>
+        </div>
       ) : null}
 
       <BankTransferPanel
         amount={view.amount}
         registrationNumber={view.registrationNumber}
-        eventTitle={event?.title ?? "Kelas Bermain"}
-        childName={view.childFullName}
       />
 
       <ProofUploadPanel
         accessToken={accessToken}
-        registrationNumber={view.registrationNumber}
-        companionName={view.customerFullName}
-        childName={view.childFullName}
-        onSubmitted={() => void load()}
+        amount={view.amount}
+        onSubmitted={() => {
+          void load(true);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
       />
 
       <div className="rounded-card border border-line bg-surface p-5 sm:p-6">
         <h3 className="text-base font-extrabold text-ink">Status saat ini</h3>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-          Menunggu pembayaran. Setelah kami menerima dan memverifikasi bukti transfer lewat
-          WhatsApp, halaman ini akan menunjukkan status lunas.
+          Menunggu pembayaran. Setelah bukti transfer kami verifikasi, kamu menerima email konfirmasi
+          dan halaman ini menunjukkan status lunas.
         </p>
         {view.paymentExpiresAt ? (
           <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">

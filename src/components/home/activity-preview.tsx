@@ -36,7 +36,7 @@ export function ActivityPreview({
           }
         />
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {activities.map((activity, index) => (
             <Reveal key={activity.id} delay={index * 70} className="h-full">
               <ActivityCard activity={activity} />

@@ -73,7 +73,7 @@ export function GalleryGrid({
                 {value}
                 <span
                   className={cn(
-                    "rounded-pill px-1.5 py-0.5 text-[0.6875rem] font-bold tabular-nums",
+                    "rounded-pill px-1.5 py-0.5 text-xs font-bold tabular-nums",
                     active ? "bg-white/15 text-canvas" : "bg-surface text-muted",
                   )}
                 >
@@ -131,7 +131,7 @@ export function GalleryGrid({
                   className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
                 />
                 <span className="absolute inset-x-0 bottom-0 translate-y-2 p-3 opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
-                  <span className="block text-[0.6875rem] font-bold uppercase tracking-wider text-sun">
+                  <span className="block text-xs font-bold uppercase tracking-wider text-sun">
                     {item.category} · {formatDateShort(item.date)}
                   </span>
                   <span className="mt-0.5 block text-sm font-bold leading-snug text-white">

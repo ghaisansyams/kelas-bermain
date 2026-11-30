@@ -56,7 +56,7 @@ export function EventTimeline({ events }: { events: EventView[] }) {
                 <div className="flex shrink-0 gap-3 sm:flex-col sm:items-center sm:gap-1">
                   <div className="flex flex-col items-center rounded-2xl bg-canvas-deep px-3 py-2 sm:w-16">
                     <span className="text-lg leading-none font-extrabold text-ink">{chip.day}</span>
-                    <span className="mt-0.5 text-[0.625rem] font-bold uppercase tracking-wider text-brand">
+                    <span className="mt-0.5 text-xs font-bold uppercase tracking-wider text-brand">
                       {chip.month}
                     </span>
                   </div>
@@ -75,7 +75,7 @@ export function EventTimeline({ events }: { events: EventView[] }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     {isNearest ? (
-                      <span className="inline-flex items-center rounded-pill bg-brand px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider text-white">
+                      <span className="inline-flex items-center rounded-pill bg-brand px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-white">
                         Event Terdekat
                       </span>
                     ) : null}

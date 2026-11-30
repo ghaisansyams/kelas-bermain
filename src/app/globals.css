@@ -455,11 +455,29 @@
   transform: translateY(-5px) rotate(0.8deg);
 }
 
-/* Label seperti stiker tempel: tepi putih tebal dan agak miring. */
+/* Label seperti stiker tempel: tepi putih tebal. Lurus saat diam; baru miring
+   ketika kartunya disentuh atau ditunjuk kursor, supaya terasa hidup tanpa
+   terlihat salah letak sejak awal. */
 .kb-sticker-chip {
   border: 2px solid #fff;
   box-shadow: 0 2px 6px -1px rgb(30 27 24 / 0.22);
+  transform: none;
+  transition: transform 0.25s ease;
+}
+.group:hover .kb-sticker-chip,
+.group:active .kb-sticker-chip,
+.group:focus-within .kb-sticker-chip {
   transform: rotate(-3deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-sticker-chip {
+    transition: none;
+  }
+  .group:hover .kb-sticker-chip,
+  .group:active .kb-sticker-chip,
+  .group:focus-within .kb-sticker-chip {
+    transform: none;
+  }
 }
 
 /* Ikon yang bergoyang waktu induknya disentuh. */

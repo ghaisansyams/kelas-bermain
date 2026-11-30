@@ -50,7 +50,7 @@ export function SiteFooter({
       <DecorScene name="footer" />
       <WaveEdge edge="top" shape="scallop" />
       <Container className="pb-14 pt-20 lg:pb-16 lg:pt-24">
-        <div className="grid gap-10 md:grid-cols-12">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-5 lg:col-span-4">
             <Logo imageUrl={identity?.logoUrl} name={identity?.name} />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">

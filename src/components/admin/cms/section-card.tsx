@@ -45,7 +45,7 @@ export function SectionCard({
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
-          className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+          className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 text-left"
           aria-expanded={open}
         >
           <span
@@ -59,12 +59,12 @@ export function SectionCard({
             <span className="flex flex-wrap items-center gap-2">
               <span className="font-extrabold text-ink">{section.label}</span>
               {!isVisible ? (
-                <span className="rounded-pill bg-canvas-deep/60 px-2 py-0.5 text-[0.6875rem] font-bold text-muted">
+                <span className="rounded-pill bg-canvas-deep/60 px-2 py-0.5 text-xs font-bold text-muted">
                   Disembunyikan
                 </span>
               ) : null}
               {isDirty ? (
-                <span className="rounded-pill bg-sun-soft px-2 py-0.5 text-[0.6875rem] font-bold text-ink">
+                <span className="rounded-pill bg-sun-soft px-2 py-0.5 text-xs font-bold text-ink">
                   Draf belum terbit
                 </span>
               ) : null}
@@ -115,7 +115,7 @@ export function SectionCard({
               <input type="hidden" name="sectionKey" value={section.key} />
               <input type="hidden" name="tab" value={tab} />
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {section.fields.map((field) => (
                   <div
                     key={field.key}

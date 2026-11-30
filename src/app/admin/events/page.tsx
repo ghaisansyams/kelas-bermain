@@ -3,7 +3,6 @@ import { Plus, Tags } from "lucide-react";
 import {
   deleteEventAction,
   duplicateEventAction,
-  importCatalogueAction,
   setEventStatusAction,
 } from "@/app/admin/events/actions";
 import { DeleteDialog } from "@/components/admin/delete-dialog";
@@ -18,7 +17,6 @@ import { formatDate } from "@/lib/utils/date";
 export const dynamic = "force-dynamic";
 
 const NOTICES: Record<string, { tone: "success" | "error"; text: string }> = {
-  imported: { tone: "success", text: "Katalog event berhasil diimpor ke database." },
   "status-changed": { tone: "success", text: "Status event diperbarui dan website disegarkan." },
   created: { tone: "success", text: "Event dibuat." },
   deleted: { tone: "success", text: "Event dan seluruh pendaftarannya dipindahkan ke menu Terhapus. Masih bisa dipulihkan selama 30 hari." },
@@ -106,19 +104,11 @@ export default async function AdminEventsPage({
 
       {!error && rows.length === 0 ? (
         <Card>
-          <h2 className="text-base font-extrabold text-ink">Belum ada event di database</h2>
+          <h2 className="text-base font-extrabold text-ink">Belum ada event</h2>
           <p className="mt-1.5 text-sm text-muted">
-            Website masih memakai katalog bawaan di kode. Impor sekali agar event bisa
-            diubah dari sini; isinya sama persis dengan yang sekarang tampil.
+            Klik <strong className="text-ink">Event Baru</strong> di kanan atas untuk membuat event
+            pertama. Selama belum ada event tayang, website menampilkan &ldquo;Segera hadir&rdquo;.
           </p>
-          <form action={importCatalogueAction} className="mt-4">
-            <button
-              type="submit"
-              className="inline-flex min-h-10 items-center rounded-pill bg-brand px-4 text-sm font-semibold text-white"
-            >
-              Impor dari katalog
-            </button>
-          </form>
         </Card>
       ) : null}
 
@@ -158,7 +148,7 @@ export default async function AdminEventsPage({
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/admin/events/${row.id}`}
-                          className="text-xs font-semibold text-brand hover:underline"
+                          className="inline-flex min-h-9 items-center px-1 text-xs font-semibold text-brand hover:underline"
                         >
                           Ubah
                         </Link>
@@ -171,7 +161,7 @@ export default async function AdminEventsPage({
                           />
                           <button
                             type="submit"
-                            className="text-xs font-semibold text-ink-soft hover:text-brand"
+                            className="inline-flex min-h-9 items-center px-1 text-xs font-semibold text-ink-soft hover:text-brand"
                           >
                             {row.status === "PUBLISHED" ? "Sembunyikan" : "Tayangkan"}
                           </button>
@@ -180,7 +170,7 @@ export default async function AdminEventsPage({
                           <input type="hidden" name="id" value={row.id} />
                           <button
                             type="submit"
-                            className="text-xs font-semibold text-ink-soft hover:text-brand"
+                            className="inline-flex min-h-9 items-center px-1 text-xs font-semibold text-ink-soft hover:text-brand"
                           >
                             Duplikat
                           </button>
@@ -200,11 +190,6 @@ export default async function AdminEventsPage({
                               "Event ini dan halamannya di website",
                               ...describeStats(stats.get(row.id)),
                               "Data pendamping dan anak tetap ada",
-                              ...(rows.length === 1
-                                ? [
-                                    "Ini event terakhir: setelah dihapus, website kembali menampilkan katalog bawaan sampai ada event baru",
-                                  ]
-                                : []),
                             ]}
                           />
                         ) : null}

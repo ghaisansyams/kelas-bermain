@@ -46,7 +46,7 @@ export function VersionHistory({ rows, tab }: { rows: VersionRow[]; tab: string 
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-bold text-ink">Versi {rows.length - index}</span>
                   {row.isCurrent ? (
-                    <span className="rounded-pill bg-pine-soft px-2 py-0.5 text-[0.625rem] font-bold text-pine-dark">
+                    <span className="rounded-pill bg-pine-soft px-2 py-0.5 text-xs font-bold text-pine-dark">
                       Terakhir diterbitkan
                     </span>
                   ) : null}

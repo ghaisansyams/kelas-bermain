@@ -122,7 +122,7 @@ export function PresentationEditor({
             <button
               type="button"
               onClick={() => setImage("")}
-              className="text-xs font-semibold text-muted hover:text-brand"
+              className="inline-flex min-h-9 items-center text-xs font-semibold text-muted hover:text-brand"
             >
               Hapus gambar latar
             </button>

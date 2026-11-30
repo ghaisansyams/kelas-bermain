@@ -152,7 +152,7 @@ export function CertificateFinder() {
                 />
                 <Link
                   href={`/certificate/${item.number}`}
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+                  className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
                 >
                   <ExternalLink className="size-3.5" aria-hidden />
                   Lihat sertifikat

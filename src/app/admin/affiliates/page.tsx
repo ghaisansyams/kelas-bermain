@@ -103,7 +103,7 @@ export default async function AdminAffiliatesPage({
         </Notice>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Total pendaftar" value={String(rows.length)} />
         <StatCard label="Menunggu persetujuan" value={String(pending.length)} />
         <StatCard label="Affiliate aktif" value={String(active.length)} />
@@ -140,7 +140,7 @@ export default async function AdminAffiliatesPage({
                 <tr key={row.id}>
                   <Td>
                     <span className="font-semibold text-ink">{row.full_name}</span>
-                    <span className="mt-0.5 block font-mono text-[0.6875rem] text-muted">
+                    <span className="mt-0.5 block font-mono text-xs text-muted">
                       {row.affiliate_number}
                     </span>
                     <span className="mt-0.5 block text-xs text-muted">

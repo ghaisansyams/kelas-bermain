@@ -36,7 +36,7 @@ export function NavigationEditor({ items }: { items: NavRow[] }) {
           {items.map((item) => (
             <div
               key={item.id}
-              className="grid gap-3 rounded-xl border border-line p-3 sm:grid-cols-[1fr_1fr_6rem]"
+              className="grid grid-cols-1 gap-3 rounded-xl border border-line p-3 sm:grid-cols-[1fr_1fr_6rem]"
             >
               <input type="hidden" name="id" value={item.id} />
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink">

@@ -167,10 +167,10 @@ export default async function EventDetailPage({
       </section>
 
       <Container className="pt-8">
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7 xl:col-span-8">
             {/* Key facts */}
-            <dl className="grid gap-4 rounded-card border border-line bg-surface p-5 shadow-soft sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-4 rounded-card border border-line bg-surface p-5 shadow-soft sm:grid-cols-2">
               <Fact icon={CalendarDays} label="Tanggal">
                 {formatDateRange(event.startDate, event.endDate)}
                 <span className="block text-xs text-muted">{formatWeekday(event.startDate)}</span>
@@ -211,38 +211,26 @@ export default async function EventDetailPage({
                 </div>
               </section>
 
-              {/* Catatan pendaftaran dulu ada di kartu biaya; di sini terbaca
-                  sebagai bagian dari penjelasan event, tepat sebelum rundown. */}
+              {/* Urutan: Kegiatan, Benefits, Ketentuan Peserta, Rundown. Tiga yang pertama
+                  memakai tampilan kotak centang yang sama. */}
               {event.registration.notes && event.registration.notes.length > 0 ? (
-                <SectionBlock id="catatan" title="Catatan Pendaftaran">
+                <SectionBlock id="kegiatan" title="Kegiatan">
                   <CheckList items={event.registration.notes} />
                 </SectionBlock>
               ) : null}
 
-              {event.poster ? (
-                <SectionBlock id="poster" title="Poster Kegiatan">
-                  <p className="-mt-1 mb-5 text-sm leading-relaxed text-muted">
-                    Poster resmi dari tim desain, ditampilkan utuh tanpa dipotong.
-                  </p>
-                  <figure className="overflow-hidden rounded-card border border-line bg-canvas-deep/40 p-3 sm:p-5">
-                    <Image
-                      src={event.poster.src}
-                      alt={event.poster.alt}
-                      width={event.poster.width ?? 1080}
-                      height={event.poster.height ?? 1350}
-                      sizes="(max-width: 640px) 90vw, 560px"
-                      className="mx-auto h-auto w-full max-w-[560px] rounded-xl shadow-soft"
-                    />
-                  </figure>
+              {event.facilities.length > 0 ? (
+                <SectionBlock id="benefits" title="Benefits">
+                  <CheckList items={event.facilities} />
                 </SectionBlock>
               ) : null}
 
-              <SectionBlock id="agenda" title="Rundown">
-                <EventAgenda items={event.agenda} />
-              </SectionBlock>
-
               <SectionBlock id="ketentuan" title="Ketentuan Peserta">
                 <CheckList items={event.requirements} variant="box" />
+              </SectionBlock>
+
+              <SectionBlock id="agenda" title="Rundown">
+                <EventAgenda items={event.agenda} />
               </SectionBlock>
 
               {certificatesEnabled && event.certificate.available ? (

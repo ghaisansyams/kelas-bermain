@@ -31,13 +31,6 @@ import {
 } from "@/lib/services/registration";
 import { calculateRegistrationPrice, type PricingConfig, type VoucherDefinition } from "@/lib/pricing";
 import { lookupVoucher, redeemVoucher } from "@/lib/services/voucher";
-import {
-  pricingToLines,
-  registrationWhatsappUrl,
-  type HandoffCompanion,
-} from "@/lib/config/whatsapp";
-import { paymentAccounts } from "@/data/payment-accounts";
-import { formatDateRange } from "@/lib/utils/date";
 import { formatRupiah } from "@/lib/utils/format";
 import {
   clearDraft,
@@ -67,9 +60,8 @@ import {
   type ParentFormValues,
 } from "@/lib/utils/validation";
 
-// Dua langkah saja. Pembayaran dilakukan lewat WhatsApp, jadi tidak ada lagi
-// langkah pembayaran di formulir; langkah kedua adalah halaman rincian yang
-// tampil begitu pendaftarannya tercatat.
+// Dua langkah saja. Tagihan dan cara bayar dikirim lewat email; langkah kedua
+// adalah layar konfirmasi yang tampil begitu pendaftarannya tercatat.
 const STEPS: WizardStep[] = [
   { key: "participants", label: "Data Peserta" },
   { key: "confirm", label: "Konfirmasi" },
@@ -180,7 +172,8 @@ export function RegistrationWizard({
     setModeState(draft.mode);
     setGroups(
       draft.groups.map((group) => ({
-        companion: group.companion,
+        // Draft lama belum punya email; digabung dengan nilai awal supaya tidak undefined.
+        companion: { ...emptyParent, ...group.companion },
         companionErrors: {},
         children: group.children,
         childErrors: group.children.map(() => ({})),
@@ -356,8 +349,10 @@ export function RegistrationWizard({
   }
 
   function goToConfirm() {
-    const groupErrors = groups.map((group) => ({
-      companion: validateParent(group.companion),
+    const groupErrors = groups.map((group, index) => ({
+      // Email hanya diminta dari pendamping pertama: dialah yang menerima
+      // konfirmasi dan tagihan untuk seluruh paket.
+      companion: validateParent(group.companion, { requireEmail: index === 0 }),
       children: group.children.map(validateChild),
     }));
     setGroups((current) =>
@@ -430,6 +425,7 @@ export function RegistrationWizard({
       companion: {
         fullName: group.companion.fullName,
         whatsapp: group.companion.whatsapp,
+        email: group.companion.email,
         domicile: group.companion.domicile,
         source: attributed,
       },
@@ -478,47 +474,6 @@ export function RegistrationWizard({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  /**
-   * Pesan lengkap ke admin untuk pendaftaran yang sudah tercatat: data peserta,
-   * rincian harga, dan rekening tujuan transfer. Nomor pendaftaran dipasangkan
-   * ke anak menurut urutan dibuatnya (kelompok demi kelompok).
-   */
-  function buildWhatsappUrl(created: RegistrationBatch): string {
-    const lead = created.registrations[0];
-    const origin = window.location.origin;
-    let cursor = 0;
-
-    const companions: HandoffCompanion[] = groups.map((group, groupIndex) => ({
-      name: group.companion.fullName,
-      whatsapp: group.companion.whatsapp,
-      domicile: group.companion.domicile,
-      extraCompanions: group.companion.extraCompanions,
-      children: group.children.map((child, childIndex) => ({
-        name: child.fullName,
-        registrationNumber: created.registrations[cursor++]?.registrationNumber ?? "",
-        age: formatAgeFromBirthDate(child.dateOfBirth, event.startDate),
-        free: !isFree && Boolean(freeFlags[groupIndex]?.[childIndex]),
-      })),
-    }));
-
-    return registrationWhatsappUrl({
-      eventName: event.title,
-      eventDate: formatDateRange(event.startDate, event.endDate),
-      eventTime: `${event.timeStart} ${event.timezone}`,
-      eventLocation: `${event.location.venue}, ${event.location.city}`,
-      companions,
-      priceLines: pricingToLines(created.pricing),
-      formattedTotal: isFree ? "Gratis" : formatRupiah(created.totalAmount),
-      needsPayment: !isFree,
-      bankAccounts: paymentAccounts.map((account) => ({
-        bank: account.bank,
-        number: account.number,
-      })),
-      accountHolder: paymentAccounts[0]?.holder ?? "",
-      statusUrl: isFree ? `${origin}/cek-tiket` : `${origin}/payment/${lead.accessToken}`,
-    });
-  }
-
   const leadCompanionName = groups[0]?.companion.fullName || "";
 
   // Batas kalender: tidak bisa memilih hari esok, dan tidak lebih tua dari 18 tahun.
@@ -545,7 +500,7 @@ export function RegistrationWizard({
           event={event}
           batch={batch}
           parentName={leadCompanionName}
-          whatsappUrl={buildWhatsappUrl(batch)}
+          email={groups[0]?.companion.email ?? ""}
         />
       </div>
     );
@@ -607,7 +562,7 @@ export function RegistrationWizard({
         <div className="space-y-8">
           <section aria-label="Tipe pendaftaran" className="space-y-3">
             <h2 className="text-base font-extrabold text-ink">Tipe Pendaftaran</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <ModeCard
                 active={mode === "PERSONAL"}
                 icon={UserRound}
@@ -662,7 +617,7 @@ export function RegistrationWizard({
                   </div>
                 </header>
 
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <Field
                     label="Nama Pendamping / Orang Tua"
                     htmlFor={`companion-fullName-${groupIndex}`}
@@ -685,7 +640,7 @@ export function RegistrationWizard({
                     label="No. WhatsApp Aktif"
                     htmlFor={`companion-whatsapp-${groupIndex}`}
                     error={group.companionErrors.whatsapp}
-                    hint="Dipakai untuk konfirmasi pembayaran dan info lokasi."
+                    hint="Untuk dihubungi tim kalau ada perubahan mendadak di hari kelas."
                     required
                   >
                     <TextInput
@@ -699,6 +654,29 @@ export function RegistrationWizard({
                       onChange={(e) => setCompanionField(groupIndex, "whatsapp", e.target.value)}
                     />
                   </Field>
+
+                  {groupIndex === 0 ? (
+                    <Field
+                      label="Email Aktif"
+                      htmlFor={`companion-email-${groupIndex}`}
+                      error={group.companionErrors.email}
+                      hint="Konfirmasi dan cara bayar dikirim ke sini. Pastikan benar."
+                      required
+                    >
+                      <TextInput
+                        id={`companion-email-${groupIndex}`}
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        placeholder="nama@gmail.com"
+                        value={group.companion.email}
+                        error={group.companionErrors.email}
+                        onChange={(e) => setCompanionField(groupIndex, "email", e.target.value)}
+                      />
+                    </Field>
+                  ) : null}
 
                   <Field
                     label="Domisili"
@@ -805,7 +783,7 @@ export function RegistrationWizard({
                       ) : null}
                     </legend>
 
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                       <Field
                         label="Nama Anak"
                         htmlFor={`fullName-${groupIndex}-${childIndex}`}
@@ -903,7 +881,7 @@ export function RegistrationWizard({
           ) : null}
 
           <section aria-label="Sumber informasi" className="space-y-5 border-t border-line pt-8">
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Field
                 label="Mengetahui Kelas Bermain dari"
                 htmlFor="heardFrom"
@@ -982,8 +960,10 @@ export function RegistrationWizard({
             <div className="space-y-4">
               <p className="text-xs leading-relaxed text-muted">
                 Dengan melanjutkan, kamu menyatakan data di atas benar dan bersedia dihubungi
-                panitia Kelas Bermain terkait {event.title}. Pembayaran dilakukan lewat
-                WhatsApp setelah ini.
+                panitia Kelas Bermain terkait {event.title}.{" "}
+                {isFree
+                  ? "Konfirmasi pendaftaran dikirim ke email yang kamu isi."
+                  : "Rincian tagihan dan cara bayar dikirim ke email yang kamu isi."}
               </p>
               <div className="flex justify-end">
                 <Button

@@ -28,7 +28,7 @@ export function ThemePresetPicker({
         </p>
       </div>
 
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {THEME_PRESETS.map((preset) => (
           <li key={preset.id} className="rounded-xl border border-line p-3">
             <div className="flex items-center gap-2">

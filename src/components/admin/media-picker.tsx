@@ -123,7 +123,7 @@ export function MediaPicker({
           <button
             type="button"
             onClick={() => onChange("", "")}
-            className="text-xs font-semibold text-muted hover:text-brand"
+            className="inline-flex min-h-9 items-center text-xs font-semibold text-muted hover:text-brand"
           >
             Kosongkan
           </button>
@@ -190,7 +190,7 @@ export function MediaPicker({
                           alt={item.alt_text || item.file_name}
                           className="aspect-square w-full object-cover"
                         />
-                        <span className="block truncate px-2 py-1.5 text-[0.6875rem] text-muted">
+                        <span className="block truncate px-2 py-1.5 text-xs text-muted">
                           {item.file_name}
                         </span>
                       </button>

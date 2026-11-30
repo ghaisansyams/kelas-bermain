@@ -78,7 +78,7 @@ export function HeroSlidesEditor({
             {
               value: "auto",
               title: "Otomatis dari event (disarankan)",
-              text: "Banner mengambil event yang sedang tayang. Yang tanggalnya paling dekat tampil paling depan, event baru langsung masuk, dan event yang sudah lewat keluar sendiri. Foto banner = foto sampul event.",
+              text: "Banner mengambil event yang sedang tayang. Yang tanggalnya paling dekat tampil paling depan, event baru langsung masuk, dan event yang sudah lewat keluar sendiri. Foto banner = gambar header event.",
               icon: CalendarClock,
             },
             {
@@ -142,7 +142,7 @@ export function HeroSlidesEditor({
             </ol>
           ) : (
             <p className="mt-2 text-xs text-muted">
-              Belum ada event tayang yang punya foto sampul, jadi banner memakai gambar bawaan.
+              Belum ada event tayang yang punya gambar header, jadi banner memakai gambar bawaan.
             </p>
           )}
           <p className="mt-3 text-xs text-muted">
@@ -167,7 +167,7 @@ export function HeroSlidesEditor({
             ) : null}
           </div>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-[13rem_1fr]">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[13rem_1fr]">
             <div className="space-y-2">
               <div className="aspect-[4/3] overflow-hidden rounded-xl border border-line bg-surface">
                 {slide.image ? (
@@ -189,7 +189,7 @@ export function HeroSlidesEditor({
               />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Judul slide" htmlFor={`slide-title-${index}`}>
                 <TextInput
                   id={`slide-title-${index}`}

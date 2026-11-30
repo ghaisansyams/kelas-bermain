@@ -21,6 +21,8 @@ import { ageFromBirthDate } from "@/lib/utils/age";
 export interface CustomerInput {
   fullName: string;
   whatsapp: string;
+  /** Tujuan email konfirmasi; hanya pendamping pertama yang mengisinya. */
+  email?: string;
   domicile: string;
   address?: string;
   city?: string;
@@ -48,6 +50,7 @@ function mapCustomer(row: {
   customer_number: string;
   full_name: string;
   whatsapp: string;
+  email: string | null;
   domicile: string;
   address: string;
   city: string;
@@ -62,6 +65,7 @@ function mapCustomer(row: {
     customerNumber: row.customer_number,
     fullName: row.full_name,
     whatsapp: row.whatsapp,
+    email: row.email ?? undefined,
     domicile: row.domicile ?? "",
     address: row.address ?? "",
     city: row.city ?? "",
@@ -118,6 +122,7 @@ export async function upsertCustomer(
 ): Promise<{ customer: Customer; created: boolean }> {
   const whatsapp = input.whatsapp.trim();
   const domicile = input.domicile.trim();
+  const email = input.email?.trim().toLowerCase() ?? "";
   const occupation = input.occupation?.trim() ?? "";
 
   const existing = await tx.customers.findFirst({ where: { whatsapp } });
@@ -129,6 +134,7 @@ export async function upsertCustomer(
       where: { id: existing.id },
       data: {
         full_name: input.fullName.trim(),
+        ...(email ? { email } : {}),
         ...(domicile ? { domicile } : {}),
         ...(occupation ? { occupation } : {}),
       },
@@ -141,6 +147,7 @@ export async function upsertCustomer(
     data: {
       full_name: input.fullName.trim(),
       whatsapp,
+      email: email || null,
       domicile,
       address: input.address?.trim() ?? "",
       city,

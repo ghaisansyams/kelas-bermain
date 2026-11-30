@@ -10,7 +10,8 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=()" },
+  // Kamera hanya untuk situs ini: admin memindai QR tiket di /admin/scan.
+  { key: "Permissions-Policy", value: "camera=(self), geolocation=(), microphone=()" },
 ];
 
 const nextConfig: NextConfig = {

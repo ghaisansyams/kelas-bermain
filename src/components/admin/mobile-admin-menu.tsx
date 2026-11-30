@@ -80,7 +80,7 @@ export function MobileAdminMenu({ groups }: { groups: MenuGroup[] }) {
 
                 {groups.map((group) => (
                   <div key={group.title} className="mt-4">
-                    <p className="px-3 text-[0.6875rem] font-bold uppercase tracking-wider text-muted">
+                    <p className="px-3 text-xs font-bold uppercase tracking-wider text-muted">
                       {group.title}
                     </p>
                     <ul className="mt-1.5 space-y-0.5">

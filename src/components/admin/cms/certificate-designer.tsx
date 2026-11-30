@@ -66,7 +66,7 @@ export function CertificateDesigner({
       <input type="hidden" name="config" value={JSON.stringify(config)} />
       <input type="hidden" name="backgroundUrl" value={backgroundUrl} />
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-3">
           <TemplateCanvas
             config={config}
@@ -142,7 +142,7 @@ export function CertificateDesigner({
               <button
                 type="button"
                 onClick={() => setBackgroundUrl("")}
-                className="text-xs font-semibold text-muted hover:text-brand"
+                className="inline-flex min-h-9 items-center text-xs font-semibold text-muted hover:text-brand"
               >
                 Hapus desain
               </button>

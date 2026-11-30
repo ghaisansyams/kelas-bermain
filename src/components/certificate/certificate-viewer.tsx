@@ -117,7 +117,7 @@ export function CertificateViewer({ number }: { number: string }) {
         </div>
       </div>
 
-      <dl className="no-print grid gap-4 rounded-card border border-line bg-surface p-5 sm:grid-cols-2">
+      <dl className="no-print grid grid-cols-1 gap-4 rounded-card border border-line bg-surface p-5 sm:grid-cols-2">
         <Row label="Nomor Sertifikat" value={certificate.number} mono />
         <Row label="ID Pendaftaran" value={certificate.registrationId} mono />
         <Row label="Nama Peserta" value={certificate.participantName} />

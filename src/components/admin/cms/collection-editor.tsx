@@ -201,12 +201,12 @@ function RowPreview({
         <span className="flex flex-wrap items-center gap-2">
           <span className="font-bold text-ink">{title}</span>
           {!isVisible ? (
-            <span className="rounded-pill bg-canvas-deep px-2 py-0.5 text-[0.625rem] font-bold text-muted">
+            <span className="rounded-pill bg-canvas-deep px-2 py-0.5 text-xs font-bold text-muted">
               Disembunyikan
             </span>
           ) : null}
           {isDirty ? (
-            <span className="rounded-pill bg-sun-soft px-2 py-0.5 text-[0.625rem] font-bold text-ink">
+            <span className="rounded-pill bg-sun-soft px-2 py-0.5 text-xs font-bold text-ink">
               Draf
             </span>
           ) : null}
@@ -233,13 +233,13 @@ function RowPreview({
             {(expanded ? hashtags : hashtags.slice(0, 4)).map((tag) => (
               <span
                 key={tag}
-                className="rounded-pill bg-brand/10 px-2 py-0.5 text-[0.6875rem] font-semibold text-brand"
+                className="rounded-pill bg-brand/10 px-2 py-0.5 text-xs font-semibold text-brand"
               >
                 {tag}
               </span>
             ))}
             {!expanded && hashtags.length > 4 ? (
-              <span className="px-1 text-[0.6875rem] font-semibold text-muted">
+              <span className="px-1 text-xs font-semibold text-muted">
                 +{hashtags.length - 4}
               </span>
             ) : null}
@@ -271,7 +271,7 @@ function ItemForm({
       <input type="hidden" name="itemKey" value={itemKey} />
       <input type="hidden" name="tab" value={tab} />
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {collection.fields.map((field) => (
           <div key={field.key} className={field.type === "textarea" || field.type === "richtext" ? "sm:col-span-2" : undefined}>
             <FieldInput field={field} value={content[field.key]} />

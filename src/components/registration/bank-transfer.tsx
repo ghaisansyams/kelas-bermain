@@ -1,18 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Landmark, MessageCircle } from "lucide-react";
+import { Check, Copy, Landmark } from "lucide-react";
 import { paymentAccounts } from "@/data/payment-accounts";
-import { siteConfig } from "@/data/site";
-import { buttonStyles } from "@/components/ui/button";
 import { formatRupiah } from "@/lib/utils/format";
 
 /**
  * Manual bank transfer instructions.
  *
- * Wording comes verbatim from the message the team already sends in
- * WhatsApp (PRD v2.0, R-04) — parents recognise it, and matching it means
- * the site and the chat never contradict each other.
+ * Isinya sama dengan yang tertulis di email tagihan, supaya halaman dan email
+ * tidak pernah saling bertentangan. Bukti transfer diunggah di panel di
+ * bawahnya; tidak ada lagi jalur lewat WhatsApp.
  *
  * The amount is always the real total for this registration. The team's
  * template happens to quote Rp160.000 because that was one particular class;
@@ -21,13 +19,9 @@ import { formatRupiah } from "@/lib/utils/format";
 export function BankTransferPanel({
   amount,
   registrationNumber,
-  eventTitle,
-  childName,
 }: {
   amount: number;
   registrationNumber: string;
-  eventTitle: string;
-  childName?: string;
 }) {
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -40,12 +34,6 @@ export function BankTransferPanel({
       // Clipboard can be blocked; the number is on screen either way.
     }
   }
-
-  const proofMessage = [
-    `Halo Kelas Bermain, saya sudah transfer untuk pendaftaran ${registrationNumber}`,
-    childName ? ` atas nama ${childName}` : "",
-    ` di kelas ${eventTitle}. Berikut bukti transfernya.`,
-  ].join("");
 
   return (
     <div className="rounded-card border border-sun/30 bg-sun-soft/50 p-5 sm:p-6">
@@ -61,7 +49,9 @@ export function BankTransferPanel({
       <p className="mt-2.5 text-sm leading-relaxed text-ink-soft">
         Bunda dapat melakukan pembayaran sebesar{" "}
         <strong className="font-extrabold text-ink">{formatRupiah(amount)}</strong> ke
-        rekening berikut:
+        rekening berikut. Cantumkan{" "}
+        <strong className="font-mono font-bold text-ink">{registrationNumber}</strong> pada
+        berita transfer:
       </p>
 
       <div className="mt-4 space-y-2.5">
@@ -104,30 +94,13 @@ export function BankTransferPanel({
 
       <div className="mt-5 rounded-xl border border-line bg-surface p-4">
         <p className="text-sm leading-relaxed text-ink-soft">
-          Setelah melakukan pembayaran, mohon kirimkan bukti transfer sebagai konfirmasi
-          agar kami dapat segera memproses pendaftaran Ananda dan mengamankan kuotanya. 🙏🏻
+          Setelah melakukan pembayaran, mohon unggah bukti transfer di bawah ini agar kami
+          dapat segera memproses pendaftaran Ananda dan mengamankan kuotanya. 🙏🏻
         </p>
         <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-          Terima kasih banyak, Bunda. Kami tunggu konfirmasinya ya. Semoga Bunda dan Ananda
+          Terima kasih banyak, Bunda. Konfirmasi lunas kami kirim lewat email ya. Semoga Bunda dan Ananda
           bisa segera bergabung bersama kami di Kelas Bermain! 🥰✨
         </p>
-
-        {/*
-          Always shown here regardless of NEXT_PUBLIC_SHOW_WHATSAPP: that flag
-          gates the number as a general public-contact channel (site-wide,
-          still pending the director's call — PRD KONF-01), but this is a
-          transactional step inside an active registration, not a marketing
-          surface. There is no other channel to send a transfer proof to.
-        */}
-        <a
-          href={`https://wa.me/${siteConfig.whatsappE164}?text=${encodeURIComponent(proofMessage)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonStyles({ className: "mt-4 w-full sm:w-auto" })}
-        >
-          <MessageCircle className="size-4" aria-hidden />
-          Konfirmasi via WhatsApp
-        </a>
       </div>
     </div>
   );

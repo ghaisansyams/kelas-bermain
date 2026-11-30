@@ -39,9 +39,14 @@ export default async function EventPage() {
         title={heading.title}
         description={
           <>
-            {heading.description} Saat ini{" "}
-            <strong className="font-bold text-ink">{openCount} kelas</strong> sedang membuka
-            pendaftaran.
+            {heading.description}
+            {events.length > 0 ? (
+              <>
+                {" "}
+                Saat ini <strong className="font-bold text-ink">{openCount} kelas</strong> sedang
+                membuka pendaftaran.
+              </>
+            ) : null}
           </>
         }
       />

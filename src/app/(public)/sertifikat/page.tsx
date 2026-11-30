@@ -55,7 +55,7 @@ export default async function CertificateLookupPage() {
       />
 
       <Container className="py-10 sm:py-14">
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
             <div className="rounded-card border border-line bg-surface p-5 shadow-soft sm:p-7">
               <CertificateFinder />

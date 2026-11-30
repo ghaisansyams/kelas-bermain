@@ -121,7 +121,7 @@ export function CheckList({
 }) {
   const Icon = variant === "check" ? CircleCheck : ListChecks;
   return (
-    <ul className="grid gap-2.5 sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
       {items.map((item) => (
         <li
           key={item}

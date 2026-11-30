@@ -1,13 +1,11 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { HeroComingSoon } from "@/components/home/hero-coming-soon";
 import { HeroSlider } from "@/components/home/hero-slider";
-import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Sticker } from "@/components/home/stickers";
 import { Drifter } from "@/components/ui/playful";
 import { Reveal } from "@/components/ui/reveal";
 import { Eyebrow } from "@/components/ui/section-heading";
-import type { HeroSlide } from "@/data/hero-slides";
+import type { HeroSlide } from "@/lib/cms/hero";
 import type { HomeHeroContent } from "@/lib/services/cms";
 
 /** Splits the title so the highlighted word keeps its brand-coloured accent. */
@@ -51,13 +49,13 @@ export function Hero({
         <Sticker kind="rainbow" className="left-[1.5%] top-[44%] hidden h-14 w-28 2xl:block" delay={1.1} />
         <Sticker kind="butterfly" color="blue" rotate={10} className="right-[1%] top-[52%] hidden h-11 w-14 2xl:block" delay={0.9} />
         <Sticker kind="rocket" color="yellow" rotate={22} className="right-[3%] top-[22%] hidden h-24 w-14 2xl:block" delay={1.8} />
-        <Sticker kind="crayon" color="blue" rotate={-8} className="bottom-[14%] left-[38%] hidden h-7 w-20 xl:block" delay={2.2} />
+        <Sticker kind="crayon" color="blue" rotate={-8} className="bottom-[4%] left-[42%] hidden h-7 w-20 xl:block" delay={2.2} />
         <Drifter top="2%" seconds={80} offset={20} />
         <Drifter top="90%" seconds={95} offset={55} className="h-7 w-11" />
       </div>
 
       <Container>
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-6 xl:col-span-5">
             <Reveal>
               <Eyebrow plain className="text-[0.8125rem] sm:text-sm">
@@ -77,35 +75,13 @@ export function Hero({
               </p>
             </Reveal>
 
-            <Reveal delay={220}>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Link
-                  href={content.primaryCtaHref}
-                  className={buttonStyles({ size: "lg", className: "w-full sm:w-auto" })}
-                >
-                  {content.primaryCtaLabel}
-                  <ArrowRight className="size-4" aria-hidden />
-                </Link>
-                <Link
-                  href={content.secondaryCtaHref}
-                  className={buttonStyles({
-                    variant: "secondary",
-                    size: "lg",
-                    className: "w-full sm:w-auto",
-                  })}
-                >
-                  {content.secondaryCtaLabel}
-                </Link>
-              </div>
-            </Reveal>
-
             <Reveal delay={300}>
               {/* Only the publishable fact here. Age range used to sit
                   alongside area — the team asked for it to be dropped from
                   Home specifically (it still shows on each event's detail
                   page, where it's actually decision-relevant). Participant
                   counts stay off entirely (PRD v2.0, R-05 / K-08). */}
-              <dl className="mt-10 max-w-md border-t border-line pt-6">
+              <dl className="mt-8 max-w-md border-t border-line pt-6">
                 <div>
                   <dt className="sr-only">{content.statLabel}</dt>
                   <dd>
@@ -119,11 +95,26 @@ export function Hero({
                 </div>
               </dl>
             </Reveal>
+
+            {/* Pengisi ruang bekas tombol: deretan mainan anak, dekoratif saja. */}
+            <Reveal delay={380}>
+              <div aria-hidden className="relative mt-6 h-20 max-w-md sm:h-24">
+                <Sticker kind="kite" color="red" rotate={-8} className="left-0 top-1 size-14 sm:size-16" />
+                <Sticker kind="blocks" color="yellow" rotate={6} className="left-[24%] top-3 size-12 sm:size-14" delay={0.7} />
+                <Sticker kind="smile" color="yellow" rotate={-6} className="left-[46%] top-0 size-12 sm:size-14" delay={1.3} />
+                <Sticker kind="paperplane" color="blue" rotate={10} className="left-[66%] top-4 size-12 sm:size-14" delay={0.4} />
+                <Sticker kind="flower" color="green" rotate={-4} className="right-0 top-1 size-12 sm:size-14" delay={1.8} />
+              </div>
+            </Reveal>
           </div>
 
           <div className="lg:col-span-6 xl:col-span-7">
             <Reveal delay={120} className="relative">
-              <HeroSlider slides={slides} />
+              {slides.length > 0 ? (
+                <HeroSlider slides={slides} />
+              ) : (
+                <HeroComingSoon title={content.emptyTitle} description={content.emptyDescription} />
+              )}
             </Reveal>
           </div>
         </div>

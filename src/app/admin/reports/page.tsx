@@ -84,7 +84,7 @@ export default async function AdminReportsPage({
         </form>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Pendapatan"
           value={formatRupiah(report.revenue)}
@@ -103,7 +103,7 @@ export default async function AdminReportsPage({
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Anak hadir" value={String(report.present)} />
         <StatCard label="Tingkat kehadiran" value={`${report.attendanceRate}%`} />
         <StatCard label="Sertifikat terbit" value={String(report.certificates)} />

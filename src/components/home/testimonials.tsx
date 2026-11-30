@@ -79,7 +79,7 @@ function TestimonialVideoCard({ testimonial }: { testimonial: Testimonial }) {
         {testimonial.video.duration ? (
           <span
             aria-hidden
-            className="absolute bottom-2 right-2 rounded-pill bg-ink/75 px-2 py-0.5 text-[0.6875rem] font-bold text-white"
+            className="absolute bottom-2 right-2 rounded-pill bg-ink/75 px-2 py-0.5 text-xs font-bold text-white"
           >
             {testimonial.video.duration}
           </span>

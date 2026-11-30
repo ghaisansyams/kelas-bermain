@@ -104,9 +104,9 @@ export function TicketCheckForm() {
     const body = paid
       ? "Pendaftaran ini sudah lunas. Sampai jumpa di kelas!"
       : waiting
-        ? "Bukti transfer sudah kami terima dan sedang dicek tim Kelas Bermain. Konfirmasinya dikirim lewat WhatsApp."
+        ? "Bukti transfer sudah kami terima dan sedang dicek tim Kelas Bermain. Hasilnya dikirim lewat email."
         : rejected
-          ? "Silakan kirim ulang bukti transfer yang benar lewat WhatsApp."
+          ? "Silakan unggah ulang bukti transfer yang benar di halaman pembayaran."
           : "Kami belum menerima pembayaran untuk pendaftaran ini.";
 
     return (
@@ -222,7 +222,7 @@ export function TicketCheckForm() {
         <button
           type="button"
           onClick={() => setForgot(true)}
-          className="text-sm font-bold text-brand hover:underline"
+          className="inline-flex min-h-10 items-center text-sm font-bold text-brand hover:underline"
         >
           Lupa nomor pendaftaran?
         </button>

@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { events as catalogueEvents } from "@/data/events";
 import { Prisma } from "@prisma/client";
 import { ABOUT_IMAGE_HEIGHT, ABOUT_IMAGE_WIDTH } from "@/lib/utils/about-event";
 import { requireAdmin, requireRole } from "@/lib/admin/auth";
@@ -86,45 +85,13 @@ function toEventData(row: EventRowInput) {
     facilities: json(row.facilities),
     requirements: json(row.requirements),
     certificate: json(row.certificate),
-    featured: row.featured,
+    // Formulir admin tidak lagi punya pengaturan unggulan; hanya impor katalog yang membawanya.
+    ...("featured" in row ? { featured: row.featured } : {}),
     status: row.status,
   };
 }
 
 /** One-time move of the hard-coded catalogue into the database. */
-export async function importCatalogueAction() {
-  const session = await requireAdmin();
-
-  const rows = catalogueEvents.map((event) =>
-    eventRecordToRow(event, event.published ? "PUBLISHED" : "DRAFT"),
-  );
-
-  let failed = false;
-  try {
-    // Satu transaksi: katalog masuk seluruhnya atau tidak sama sekali.
-    await db.$transaction(
-      rows.map((row) =>
-        db.events.upsert({
-          where: { id: row.id },
-          // `registered` sengaja hanya diisi saat membuat. Angka itu dijaga
-          // trigger dari jumlah pendaftaran yang nyata; menimpanya dengan
-          // angka contoh dari katalog saat impor ulang akan membuat kuota
-          // bohong sampai pendaftaran berikutnya.
-          create: { id: row.id, registered: 0, ...toEventData(row) },
-          update: toEventData(row),
-        }),
-      ),
-    );
-    await logActivity(session.userId, "IMPORT_CATALOGUE", "events", { count: rows.length });
-  } catch {
-    failed = true;
-  }
-  if (failed) redirect("/admin/events?status=error");
-
-  revalidatePublicEventPages();
-  redirect("/admin/events?status=imported");
-}
-
 function lines(value: FormDataEntryValue | null): string[] {
   return String(value ?? "")
     .split("\n")
@@ -172,25 +139,9 @@ function buildPayload(formData: FormData) {
     .slice(0, 4)
     .map(([src, alt]) => ({ src, alt, width: ABOUT_IMAGE_WIDTH, height: ABOUT_IMAGE_HEIGHT }));
 
-  const posterSrc = String(formData.get("posterSrc") ?? "").trim();
-  const posterWidth = Number(formData.get("posterWidth") ?? 0);
-  const posterHeight = Number(formData.get("posterHeight") ?? 0);
-  // Kosong berarti event ini tidak punya poster: bagian "Poster" tidak tampil.
-  const poster =
-    posterSrc.startsWith("/") || /^https?:\/\//.test(posterSrc)
-      ? {
-          src: posterSrc,
-          alt: String(formData.get("posterAlt") ?? "").trim(),
-          ...(posterWidth > 0 && posterHeight > 0
-            ? { width: Math.round(posterWidth), height: Math.round(posterHeight) }
-            : {}),
-        }
-      : null;
-
   return {
     slug,
     title,
-    poster,
     tagline: String(formData.get("tagline") ?? "").trim(),
     summary: String(formData.get("summary") ?? "").trim(),
     description: lines(formData.get("description")),
@@ -238,7 +189,6 @@ function buildPayload(formData: FormData) {
       template: "classic" as const,
       requiresAttendance: true,
     },
-    featured: formData.get("featured") === "on",
     status: parseStatus(formData.get("status")),
   };
 }

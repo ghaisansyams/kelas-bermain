@@ -24,6 +24,8 @@ export function ConfirmDialog({
   icon,
   details,
   wide = false,
+  triggerStyle = "solid",
+  fullWidth = false,
 }: {
   action: (formData: FormData) => void | Promise<void>;
   hidden: Record<string, string>;
@@ -47,6 +49,10 @@ export function ConfirmDialog({
   /** Rincian tambahan di bawah ringkasan; bagian ini bisa digulir kalau panjang. */
   details?: ReactNode;
   wide?: boolean;
+  /** "outline" untuk aksi yang bukan yang utama di barisnya. */
+  triggerStyle?: "solid" | "outline";
+  /** Tombol selebar kolomnya, supaya tombol bertumpuk terlihat rata. */
+  fullWidth?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -59,9 +65,12 @@ export function ConfirmDialog({
         className={cn(
           "inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill font-bold transition-colors",
           size === "md" ? "min-h-10 px-4 text-sm" : "min-h-9 px-3 text-xs",
+          fullWidth && "w-full justify-center",
           tone === "danger"
             ? "border border-line text-ink-soft hover:border-brand/40 hover:text-brand"
-            : "bg-brand text-white hover:bg-brand-dark",
+            : triggerStyle === "outline"
+              ? "border border-brand/40 text-brand hover:bg-brand-soft"
+              : "bg-brand text-white hover:bg-brand-dark",
         )}
       >
         {icon}

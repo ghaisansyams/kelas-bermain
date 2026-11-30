@@ -162,7 +162,7 @@ export function StructurePanel({
                 <button
                   type="button"
                   onClick={() => onSelect(key)}
-                  className="min-w-0 flex-1 text-left"
+                  className="min-h-10 min-w-0 flex-1 text-left"
                 >
                   <span className="flex flex-wrap items-center gap-1.5">
                     <span
@@ -173,7 +173,7 @@ export function StructurePanel({
                       {item.label}
                     </span>
                     {item.isDirty ? (
-                      <span className="rounded-pill bg-sun-soft px-1.5 py-0.5 text-[0.5625rem] font-bold text-ink">
+                      <span className="rounded-pill bg-sun-soft px-1.5 py-0.5 text-xs font-bold text-ink">
                         DRAF
                       </span>
                     ) : null}
@@ -290,7 +290,7 @@ function IconBtn({
       disabled={disabled}
       title={label}
       aria-label={label}
-      className="inline-flex size-7 items-center justify-center rounded-full text-muted transition-colors hover:text-brand disabled:opacity-25"
+      className="inline-flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:text-brand disabled:opacity-25"
     >
       {children}
     </button>
@@ -323,7 +323,7 @@ function MiniForm({
       <button
         type="submit"
         aria-label={label}
-        className="inline-flex min-h-8 items-center gap-1 rounded-pill border border-line px-2.5 text-[0.6875rem] font-bold text-ink-soft transition-colors hover:border-brand/40 hover:text-brand"
+        className="inline-flex min-h-8 items-center gap-1 rounded-pill border border-line px-2.5 text-xs font-bold text-ink-soft transition-colors hover:border-brand/40 hover:text-brand"
       >
         {children}
       </button>

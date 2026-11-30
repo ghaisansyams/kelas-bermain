@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
-import type { HeroSlide } from "@/data/hero-slides";
+import type { HeroSlide } from "@/lib/cms/hero";
 import { cn } from "@/lib/utils/cn";
 
 const AUTOPLAY_MS = 4500;
@@ -127,7 +127,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
             <div
               role="tablist"
               aria-label="Pilih slide hero"
-              className="absolute bottom-6 right-4 flex gap-1.5 sm:bottom-7"
+              className="absolute bottom-2.5 right-2 flex sm:bottom-3.5"
             >
               {slides.map((slide, i) => (
                 <button
@@ -137,11 +137,16 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                   aria-selected={i === index}
                   aria-label={`Slide ${i + 1}: ${slide.title}`}
                   onClick={() => goTo(i)}
-                  className={cn(
-                    "h-1.5 rounded-full transition-all duration-300",
-                    i === index ? "w-5 bg-white" : "w-1.5 bg-white/50 hover:bg-white/70",
-                  )}
-                />
+                  // Area sentuh 32px tinggi; titiknya sendiri tetap kecil.
+                  className="group flex h-8 min-w-6 items-center justify-center px-1"
+                >
+                  <span
+                    className={cn(
+                      "block h-1.5 rounded-full transition-all duration-300",
+                      i === index ? "w-5 bg-white" : "w-1.5 bg-white/50 group-hover:bg-white/70",
+                    )}
+                  />
+                </button>
               ))}
             </div>
           </>
@@ -153,7 +158,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
         <Link
           href={target}
           className={cn(
-            "group absolute bottom-3 left-3 flex max-w-[calc(100%-6rem)] items-center gap-3 rounded-2xl border border-white/20 bg-ink/40 p-3 text-white backdrop-blur-md",
+            "group absolute bottom-3 left-3 flex max-w-[calc(100%-8.5rem)] items-center gap-3 rounded-2xl border border-white/20 bg-ink/40 p-3 text-white backdrop-blur-md",
             "transition-colors duration-300 hover:bg-ink/55",
             "sm:bottom-4 sm:left-4 sm:max-w-xs sm:p-3.5",
           )}
@@ -162,7 +167,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
             <CalendarDays className="size-5" aria-hidden />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[0.625rem] font-bold uppercase tracking-[0.14em] text-sun-soft">
+            <span className="block text-xs font-bold uppercase tracking-[0.14em] text-sun-soft">
               Kelas terdekat
             </span>
             <span className="mt-0.5 block truncate text-sm font-bold">{active.title}</span>

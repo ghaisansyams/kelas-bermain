@@ -174,7 +174,7 @@ export default async function AdminCustomersPage({
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/admin/customers/${row.id}`}
-                          className="whitespace-nowrap font-semibold text-brand hover:underline"
+                          className="inline-flex min-h-9 items-center whitespace-nowrap font-semibold text-brand hover:underline"
                         >
                           Detail
                         </Link>

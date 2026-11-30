@@ -56,7 +56,6 @@ export default async function EditEventPage({
   } as unknown as EventRow;
 
   const stats = (await statsByOwner("event_id", [id])).get(id);
-  const eventCount = await db.events.count();
   const revenue = Number(paidSum._sum.amount ?? 0);
   const present = presentCount;
 
@@ -72,11 +71,7 @@ export default async function EditEventPage({
     category: row.category,
     coverSrc: row.cover?.src ?? "",
     coverAlt: row.cover?.alt ?? "",
-    posterSrc: row.poster?.src ?? "",
-    posterAlt: row.poster?.alt ?? "",
-    posterWidth: row.poster?.width ?? 0,
-    posterHeight: row.poster?.height ?? 0,
-    aboutImages: (row.about_event?.images ?? []).map((image) => ({ src: image.src, alt: image.alt })),
+            aboutImages: (row.about_event?.images ?? []).map((image) => ({ src: image.src, alt: image.alt })),
     startDate: row.start_date,
     endDate: row.end_date,
     timeStart: row.time_start,
@@ -98,7 +93,6 @@ export default async function EditEventPage({
     facilities: row.facilities ?? [],
     requirements: row.requirements ?? [],
     certificateAvailable: Boolean(row.certificate?.available),
-    featured: row.featured,
     status: row.status,
   };
 
@@ -110,7 +104,7 @@ export default async function EditEventPage({
     <div className="space-y-5">
       <Link
         href="/admin/events"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-brand"
+        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-muted hover:text-brand"
       >
         <ArrowLeft className="size-4" aria-hidden />
         Kembali ke daftar event
@@ -152,11 +146,6 @@ export default async function EditEventPage({
                   "Event ini dan halamannya di website",
                   ...describeStats(stats),
                   "Data pendamping dan anak tetap ada",
-                  ...(eventCount === 1
-                    ? [
-                        "Ini event terakhir: setelah dihapus, website kembali menampilkan katalog bawaan sampai ada event baru",
-                      ]
-                    : []),
                 ]}
               />
             ) : null}
@@ -209,7 +198,7 @@ export default async function EditEventPage({
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Terdaftar" value={`${row.registered}`} hint={`Kapasitas ${row.capacity}`} />
         <StatCard label="Hadir" value={String(present)} />
         <StatCard label="Pendapatan (lunas)" value={formatRupiah(revenue)} />

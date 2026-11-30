@@ -76,7 +76,7 @@ export function SocialFeed({
                     className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent"
                   />
                   <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-3">
-                    <span className="text-[0.625rem] font-bold uppercase tracking-wider text-white/80">
+                    <span className="text-xs font-bold uppercase tracking-wider text-white/80">
                       {formatDateShort(update.publishedAt)}
                     </span>
                     <span className="line-clamp-2 text-xs leading-snug font-bold text-white">

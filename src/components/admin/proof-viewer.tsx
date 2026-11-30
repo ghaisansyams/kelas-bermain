@@ -42,9 +42,9 @@ export function ProofViewer({ url, isPdf }: { url: string; isPdf: boolean }) {
             <img
               src={url}
               alt="Bukti transfer yang dikirim pendaftar"
-              className="h-16 w-16 rounded-lg border border-line object-cover transition-transform hover:scale-105"
+              className="h-14 w-14 rounded-lg border border-line object-cover transition-transform hover:scale-105"
             />
-            <span className="mt-1 block text-xs font-bold text-brand">Perbesar</span>
+            <span className="mt-1 block text-xs font-semibold text-muted">Lihat</span>
           </>
         )}
       </button>

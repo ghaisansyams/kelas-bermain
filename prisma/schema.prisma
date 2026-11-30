@@ -219,6 +219,7 @@ model customers {
   customer_number String          @unique @default(dbgenerated("('KB-CUS-'::text || lpad((nextval('customer_number_seq'::regclass))::text, 5, '0'::text))"))
   full_name       String
   whatsapp        String
+  email           String?         @db.VarChar(255)
   domicile        String          @default("")
   address         String          @default("")
   city            String          @default("")
@@ -262,7 +263,7 @@ model events {
   requirements       Json     @default("[]")
   certificate        Json     @default("{}")
   video              Json?
-  featured           Boolean  @default(false)
+  featured           Boolean  @default(true)
   status             String   @default("DRAFT")
   created_at         DateTime @default(now()) @db.Timestamptz(6)
   updated_at         DateTime @default(now()) @db.Timestamptz(6)
@@ -379,6 +380,8 @@ model registrations {
   age_override        Boolean               @default(false)
   extra_companions    Int                   @default(0)
   notes               String?
+  /// Semua pendaftaran dari satu kiriman formulir berbagi package_id; satu pembayaran menutup satu paket.
+  package_id          String?               @db.Uuid
   attendance_records  attendance_records?
   certificates        certificates[]
   payments            payments[]
@@ -391,6 +394,7 @@ model registrations {
   @@index([registration_date(sort: Desc)], map: "registrations_date_idx")
   @@index([event_id], map: "registrations_event_idx")
   @@index([payment_status])
+  @@index([package_id], map: "registrations_package_idx")
 }
 model site_settings {
   key        String   @id

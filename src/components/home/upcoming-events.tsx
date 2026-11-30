@@ -44,11 +44,11 @@ export function UpcomingEvents({
         {events.length === 0 ? (
           <EmptyState
             className="mt-10"
-            title="Belum ada kelas terjadwal"
-            description="Jadwal berikutnya sedang disusun. Ikuti Instagram kami agar tidak ketinggalan pengumuman."
+            title="Segera hadir"
+            description="Jadwal kelas berikutnya sedang kami siapkan. Ikuti Instagram kami agar tidak ketinggalan pengumuman."
           />
         ) : (
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((event, index) => (
               <Reveal key={event.id} delay={index * 70} className="h-full">
                 <EventCard event={event} priority={index === 0} />

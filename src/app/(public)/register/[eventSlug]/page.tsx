@@ -138,7 +138,7 @@ export default async function RegisterPage({
             {event.title}
           </h1>
 
-          <dl className="mt-4 grid gap-2.5 text-sm sm:grid-cols-2">
+          <dl className="mt-4 grid grid-cols-1 gap-2.5 text-sm sm:grid-cols-2">
             <Fact icon={CalendarDays}>
               {formatDateRange(event.startDate, event.endDate)}
             </Fact>

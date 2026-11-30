@@ -76,7 +76,7 @@ export function VoucherForm({
       <form action={action} className="space-y-4">
         <input type="hidden" name="isEdit" value={isEdit ? "1" : "0"} />
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Kode voucher" hint="Huruf kapital, tanpa spasi. Mis. KELAS50">
             <input
               name="code"
@@ -91,7 +91,7 @@ export function VoucherForm({
           </Field>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Jenis potongan">
             <select
               name="type"
@@ -129,7 +129,7 @@ export function VoucherForm({
           )}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Kuota pemakaian" hint="Kosongkan bila tidak dibatasi.">
             <input
               name="maxUses"
@@ -156,7 +156,7 @@ export function VoucherForm({
           </Field>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Berlaku dari" hint="Kosongkan bila langsung berlaku.">
             <input
               name="validFrom"

@@ -67,7 +67,7 @@ export default async function AdminDashboardPage() {
 
       {failed ? <Notice tone="error">Sebagian data gagal dimuat. Muat ulang halaman.</Notice> : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="Anak" value={String(children)} />
         <StatCard label="Registrasi hari ini" value={String(todayRegistrations)} />
         <StatCard
@@ -113,10 +113,12 @@ export default async function AdminDashboardPage() {
 
       <Card>
         <h2 className="text-base font-extrabold text-ink">Event terdekat</h2>
-        <p className="mt-1 text-xs text-muted">
-          Event masih dibaca dari katalog di kode. Pemindahan event ke database adalah
-          tahap berikutnya.
-        </p>
+        {events.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">
+            Belum ada event yang tayang. Buat lewat menu Event; selama kosong, website menampilkan
+            &ldquo;Segera hadir&rdquo;.
+          </p>
+        ) : null}
         <ul className="mt-4 space-y-2.5">
           {events.map((event) => (
             <li key={event.id} className="flex flex-wrap items-baseline justify-between gap-3 text-sm">

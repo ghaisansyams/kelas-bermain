@@ -177,7 +177,7 @@ export function MobileRegistrationBar({ event }: { event: EventView }) {
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl lg:hidden">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[0.6875rem] font-semibold uppercase tracking-wider text-muted">
+          <p className="truncate text-xs font-semibold uppercase tracking-wider text-muted">
             {priceDisplay === "SHOW_PRICE" ? "Biaya registrasi" : "Registrasi"}
           </p>
           <p className="truncate text-lg leading-tight font-extrabold text-ink">

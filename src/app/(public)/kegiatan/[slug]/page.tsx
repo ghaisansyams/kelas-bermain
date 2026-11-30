@@ -128,7 +128,7 @@ export default async function ActivityDetailPage({
       </section>
 
       <Container className="pt-8">
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-8">
             <section>
               <h2 className="text-xl font-extrabold text-ink sm:text-2xl">Tentang Kegiatan</h2>
@@ -193,7 +193,7 @@ export default async function ActivityDetailPage({
         {related.length > 0 ? (
           <section className="mt-16 border-t border-line pt-12">
             <h2 className="text-xl font-extrabold text-ink sm:text-2xl">Kegiatan lainnya</h2>
-            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((item, index) => (
                 <Reveal key={item.id} delay={index * 70} className="h-full">
                   <ActivityCard activity={item} />

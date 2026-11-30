@@ -3,7 +3,9 @@
 import { writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
+import { after } from "next/server";
 import { db } from "@/lib/db";
+import { sendProofReceived } from "@/lib/services/notify";
 import { PAYMENT_PROOF_DIR as UPLOAD_DIR } from "@/lib/config/storage";
 
 /**
@@ -56,7 +58,7 @@ export async function uploadPaymentProof(token: string, file: File): Promise<Pro
   }
 }
 
-/** Mencatat klaim tanpa berkas — untuk "sudah saya kirim lewat WhatsApp". */
+/** Mencatat bahwa bukti transfer sudah dikirim, dan memberi tahu pendaftar lewat email. */
 export async function submitProof(token: string, proofPath?: string): Promise<ProofResult> {
   try {
     const registration = await db.registrations.findFirst({
@@ -102,6 +104,13 @@ export async function submitProof(token: string, proofPath?: string): Promise<Pr
         },
       }),
     ]);
+
+    // Email hanya untuk bukti yang pertama kali masuk (atau masuk lagi setelah
+    // ditolak). Mengganti berkas selagi masih menunggu tidak mengirim email
+    // kedua, supaya kotak masuk orang tua tidak penuh.
+    if (payment.status !== "WAITING_VERIFICATION") {
+      after(() => sendProofReceived(payment.id));
+    }
 
     return { ok: true };
   } catch {

@@ -136,7 +136,7 @@ export function HomeBuilder({
         </div>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <aside className="rounded-card border border-line bg-surface p-3">
           <StructurePanel
             pageKey={pageKey}

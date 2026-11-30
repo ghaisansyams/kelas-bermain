@@ -19,7 +19,6 @@ import {
   saveCertificateTemplateAction,
   saveSectionPresentationAction,
   setDefaultCertificateTemplateAction,
-  setEventPlacementAction,
   setSectionVisibilityAction,
 } from "@/app/admin/cms/website-actions";
 import { syncInstagramNowAction } from "@/app/admin/cms/actions";
@@ -220,9 +219,6 @@ export default async function CmsWebsitePage({
     slug: row.slug,
     startDate: row.start_date.toISOString().slice(0, 10),
     status: row.status,
-    featured: row.featured,
-    showOnEventPage: row.show_on_event_page,
-    showInHistory: row.show_in_history,
   }));
 
   const sectionRows: SectionRow[] = sectionData.map((row) => ({
@@ -541,11 +537,11 @@ export default async function CmsWebsitePage({
                     <span className="min-w-0">
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="font-bold text-ink">{item.name}</span>
-                        <span className="rounded-pill bg-canvas-deep/60 px-2 py-0.5 text-[0.625rem] font-bold text-muted">
+                        <span className="rounded-pill bg-canvas-deep/60 px-2 py-0.5 text-xs font-bold text-muted">
                           {item.status}
                         </span>
                         {item.isDefault ? (
-                          <span className="rounded-pill bg-pine-soft px-2 py-0.5 text-[0.625rem] font-bold text-pine-dark">
+                          <span className="rounded-pill bg-pine-soft px-2 py-0.5 text-xs font-bold text-pine-dark">
                             Dipakai sebagai bawaan
                           </span>
                         ) : null}
@@ -604,10 +600,10 @@ export default async function CmsWebsitePage({
       ) : tab === "events" ? (
         <div className="space-y-3">
           <Notice tone="info">
-            Event dibuat dan diubah di menu Event. Di sini kamu hanya mengatur di mana event itu
-            ditampilkan — jadi tanggal dan harga tidak pernah ada dua versi.
+            Event dibuat dan diubah di menu Event. Di sini kamu bisa melihat semua event dan
+            membukanya dengan cepat.
           </Notice>
-          <EventVisibility rows={eventRows} action={setEventPlacementAction} />
+          <EventVisibility rows={eventRows} />
         </div>
       ) : (
         <Card>

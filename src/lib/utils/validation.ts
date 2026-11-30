@@ -38,6 +38,8 @@ export const MAX_EXTRA_COMPANIONS = 10;
 export interface ParentFormValues {
   fullName: string;
   whatsapp: string;
+  /** Hanya pendamping pertama yang mengisi; ke sinilah konfirmasi dan tagihan dikirim. */
+  email: string;
   domicile: string;
   /** Pendamping lain yang ikut datang, hanya jumlahnya. Bisa dikenai biaya per event. */
   extraCompanions: number;
@@ -46,11 +48,15 @@ export interface ParentFormValues {
 export const emptyParent: ParentFormValues = {
   fullName: "",
   whatsapp: "",
+  email: "",
   domicile: "",
   extraCompanions: 0,
 };
 
-export function validateParent(values: ParentFormValues): FieldErrors<ParentFormValues> {
+export function validateParent(
+  values: ParentFormValues,
+  options: { requireEmail?: boolean } = {},
+): FieldErrors<ParentFormValues> {
   const errors: FieldErrors<ParentFormValues> = {};
   // "ANNISA/ADAM" is a normal answer here — two guardians, one line.
   if (values.fullName.trim().length < 3) {
@@ -58,6 +64,9 @@ export function validateParent(values: ParentFormValues): FieldErrors<ParentForm
   }
   if (!isPhone(values.whatsapp)) {
     errors.whatsapp = "Gunakan format nomor Indonesia, contoh 08123456789.";
+  }
+  if (options.requireEmail && !isEmail(values.email ?? "")) {
+    errors.email = "Isi alamat email yang benar, contoh: nama@gmail.com.";
   }
   if (values.domicile.trim().length < 3) {
     errors.domicile = "Isi domisili, contoh: Pekayon, Jakarta Timur.";

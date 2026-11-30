@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ScanLine } from "lucide-react";
 import { setAttendanceAction } from "@/app/admin/attendance/actions";
 import { Card, Notice, PageHeader, StatCard } from "@/components/admin/admin-ui";
 import {
@@ -30,6 +32,12 @@ interface AttendanceRow {
   attendance_records: { checked_in_at: string | null; method: string }[] | null;
 }
 
+const METHOD_LABEL: Record<string, string> = {
+  qr: "Scan QR",
+  manual: "Manual",
+  form: "Mandiri",
+};
+
 export default async function AdminAttendancePage({
   searchParams,
 }: {
@@ -39,7 +47,15 @@ export default async function AdminAttendancePage({
   const { event, status, q } = await searchParams;
   const query = (q ?? "").trim().toLowerCase();
   const events = await getEvents();
-  const selected = event ?? events[0]?.id ?? "";
+  // Tanpa pilihan, buka event yang sedang berlangsung, atau yang paling dekat
+  // akan datang, atau yang terakhir selesai. Dulu selalu event pertama di
+  // daftar, sehingga hasil scan hari ini tampak "tidak tercatat".
+  const todayIso = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+  const byStart = [...events].sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const ongoing = byStart.find((item) => item.startDate.slice(0, 10) <= todayIso && todayIso <= item.endDate.slice(0, 10));
+  const upcoming = byStart.find((item) => item.startDate.slice(0, 10) > todayIso);
+  const lastPast = [...byStart].reverse().find((item) => item.endDate.slice(0, 10) < todayIso);
+  const selected = event ?? (ongoing ?? upcoming ?? lastPast ?? events[0])?.id ?? "";
 
   let rows: AttendanceRow[] = [];
   let error = false;
@@ -101,6 +117,15 @@ export default async function AdminAttendancePage({
       <PageHeader
         title="Kehadiran"
         description="Pilih event, lalu tandai peserta yang datang. Tercatat lengkap dengan waktu check-in."
+        action={
+          <Link
+            href="/admin/scan"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-pill bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-dark"
+          >
+            <ScanLine className="size-4" aria-hidden />
+            Scan QR Tiket
+          </Link>
+        }
       />
 
       {status === "saved" ? <Notice tone="success">Kehadiran diperbarui.</Notice> : null}
@@ -131,7 +156,7 @@ export default async function AdminAttendancePage({
         </p>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Total anak" value={String(rows.length)} hint={eventTitle} />
         <StatCard label="Hadir" value={String(present)} />
         <StatCard label="Belum check-in" value={String(waiting)} />
@@ -188,7 +213,7 @@ export default async function AdminAttendancePage({
                     </Td>
                     <Td className="text-xs">
                       {record?.checked_in_at
-                        ? `${new Date(record.checked_in_at).toLocaleString("id-ID")} · ${record.method}`
+                        ? `${new Date(record.checked_in_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} · ${METHOD_LABEL[record.method] ?? record.method}`
                         : "—"}
                     </Td>
                     <Td>

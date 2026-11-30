@@ -58,7 +58,7 @@ export default async function AdminEventCategoriesPage({
     <div className="space-y-5">
       <Link
         href="/admin/events"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-brand"
+        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-muted hover:text-brand"
       >
         <ArrowLeft className="size-4" aria-hidden />
         Kembali ke daftar event

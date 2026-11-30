@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarX2, SlidersHorizontal } from "lucide-react";
+import Link from "next/link";
+import { CalendarClock, CalendarX2, SlidersHorizontal } from "lucide-react";
 import { EventCard } from "@/components/event/event-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -38,6 +39,25 @@ export function EventExplorer({
   }, [events, categories]);
 
   const resetAll = () => setCategory("all");
+
+  // Belum ada event sama sekali: bukan "kategori kosong", tapi "segera hadir".
+  if (events.length === 0) {
+    return (
+      <EmptyState
+        icon={<CalendarClock className="size-6" aria-hidden />}
+        title="Segera hadir"
+        description="Jadwal kelas berikutnya sedang kami siapkan. Ikuti kabar terbarunya di halaman Update."
+        action={
+          <Link
+            href="/update"
+            className="inline-flex min-h-10 items-center rounded-pill border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-brand/40 hover:text-brand"
+          >
+            Lihat Update
+          </Link>
+        }
+      />
+    );
+  }
 
   return (
     <div>
@@ -81,7 +101,7 @@ export function EventExplorer({
           }
         />
       ) : (
-        <div key={category} className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div key={category} className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((event, index) => (
             <div
               key={event.id}

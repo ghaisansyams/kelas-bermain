@@ -137,7 +137,7 @@ export default async function AdminMediaPage({
           <p className="text-sm text-muted">Belum ada gambar. Unggah lewat tombol di atas.</p>
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
             <Card key={item.id} className="space-y-3 p-4">
               {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnail served from /uploads */}
@@ -179,7 +179,7 @@ export default async function AdminMediaPage({
                 <input type="hidden" name="storagePath" value={item.storage_path} />
                 <button
                   type="submit"
-                  className="text-xs font-semibold text-brand hover:underline"
+                  className="inline-flex min-h-9 items-center text-xs font-semibold text-brand hover:underline"
                 >
                   Hapus gambar
                 </button>

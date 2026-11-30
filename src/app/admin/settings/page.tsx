@@ -50,7 +50,7 @@ export default async function AdminSettingsPage({
 
       <Card>
         <form action={savePricingSettingsAction} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink">
               Diskon Sibling per anak (Rp)
               <input

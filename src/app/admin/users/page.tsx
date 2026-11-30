@@ -130,7 +130,7 @@ export default async function AdminUsersPage({
         </Notice>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Total pengguna" value={String(rows.length)} />
         <StatCard label="Aktif" value={String(activeCount)} />
         <StatCard label="Super Admin aktif" value={String(superCount)} />
@@ -144,7 +144,7 @@ export default async function AdminUsersPage({
             Kalau emailnya sudah punya akun, kata sandinya tidak diubah dan kolom itu boleh
             dikosongkan.
           </p>
-          <form action={grantAccessAction} className="mt-4 grid gap-3 sm:grid-cols-5">
+          <form action={grantAccessAction} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-5">
             <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink sm:col-span-2">
               Email akun
               <input name="email" type="email" required className={inputClass} />

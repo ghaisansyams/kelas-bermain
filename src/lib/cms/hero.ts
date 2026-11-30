@@ -1,4 +1,14 @@
-import { heroSlides as defaultSlides, type HeroSlide } from "@/data/hero-slides";
+/** Satu slide di banner beranda. */
+export interface HeroSlide {
+  id: string;
+  image: string;
+  alt: string;
+  title: string;
+  date: string;
+  location: string;
+  eventSlug: string;
+}
+
 import type { EventView } from "@/lib/types";
 import { formatDateRange } from "@/lib/utils/date";
 
@@ -46,13 +56,13 @@ export function heroMode(content: Content): HeroMode {
 /**
  * Event menjadi slide. `events` sudah terurut dari yang paling dekat
  * (berlangsung dulu, lalu paling cepat dimulai). Yang sudah lewat tidak
- * dipakai; kalau tidak ada yang akan datang, tiga event terbaru ditampilkan
- * supaya banner tidak kosong.
+ * dipakai; kalau tidak ada yang akan datang, hasilnya kosong dan beranda
+ * menampilkan "Segera hadir".
  */
 export function eventsToHeroSlides(events: EventView[], max = AUTO_HERO_MAX): HeroSlide[] {
-  const withCover = events.filter((event) => Boolean(event.cover?.src));
-  const upcoming = withCover.filter((event) => event.lifecycle !== "past");
-  const chosen = upcoming.length > 0 ? upcoming.slice(0, max) : withCover.slice(0, 3);
+  const chosen = events
+    .filter((event) => event.lifecycle !== "past" && Boolean(event.cover?.src))
+    .slice(0, max);
   return chosen.map((event) => ({
     id: `event-${event.slug}`,
     image: event.cover.src,
@@ -64,12 +74,11 @@ export function eventsToHeroSlides(events: EventView[], max = AUTO_HERO_MAX): He
   }));
 }
 
-/** Slide yang akhirnya tampil di beranda. */
+/** Slide yang akhirnya tampil di beranda; kosong berarti tampilkan "Segera hadir". */
 export function resolveHeroSlides(content: Content, events: EventView[]): HeroSlide[] {
   if (heroMode(content) === "manual") {
     const manual = parseManualSlides(content);
     if (manual.length > 0) return manual;
   }
-  const fromEvents = eventsToHeroSlides(events);
-  return fromEvents.length > 0 ? fromEvents : defaultSlides;
+  return eventsToHeroSlides(events);
 }

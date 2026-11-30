@@ -17,7 +17,7 @@ export function JoinSteps({
       <DecorScene name="sectionD" />
 
       <Container>
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <SectionHeading
               stagger

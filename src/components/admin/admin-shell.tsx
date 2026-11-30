@@ -14,6 +14,7 @@ import {
   LogOut,
   PanelsTopLeft,
   Receipt,
+  ScanLine,
   Settings,
   Ticket,
   Trash2,
@@ -38,6 +39,7 @@ const NAV_GROUPS: { title: string; items: { href: string; label: string; icon: t
       { href: "/admin/children", label: "Anak", icon: Baby },
       { href: "/admin/events", label: "Event", icon: CalendarDays },
       { href: "/admin/registrations", label: "Registrasi", icon: ClipboardList },
+      { href: "/admin/scan", label: "Scan Tiket", icon: ScanLine },
       { href: "/admin/attendance", label: "Kehadiran", icon: CalendarCheck },
       { href: "/admin/payments", label: "Pembayaran", icon: Receipt },
       { href: "/admin/finance", label: "Keuangan", icon: Wallet },
@@ -84,14 +86,14 @@ export function AdminShell({
       <aside className="hidden w-64 shrink-0 border-r border-line bg-surface lg:block">
         <div className="flex h-16 items-center gap-2.5 border-b border-line px-5">
           <LogoLockup className="h-10" />
-          <span className="rounded-pill bg-canvas-deep px-2 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider text-muted">
+          <span className="rounded-pill bg-canvas-deep px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-muted">
             Admin
           </span>
         </div>
         <nav className="space-y-6 p-4" aria-label="Navigasi admin">
           {NAV_GROUPS.map((group) => (
             <div key={group.title}>
-              <p className="px-3 text-[0.6875rem] font-bold uppercase tracking-wider text-muted">
+              <p className="px-3 text-xs font-bold uppercase tracking-wider text-muted">
                 {group.title}
               </p>
               <ul className="mt-2 space-y-1">

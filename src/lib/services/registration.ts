@@ -1,5 +1,8 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+import { headers } from "next/headers";
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import { getEvents } from "@/lib/services/content";
 import { getPricingConfig } from "@/lib/services/pricing-settings";
@@ -16,7 +19,11 @@ import { upsertChild, upsertCustomer, type ChildInput, type CustomerInput } from
 import { formatDate } from "@/lib/utils/date";
 import { createPayment, type PaymentInstruction } from "./payment";
 import { birthDateError, freeChildFlags } from "@/lib/utils/age";
-import { MAX_EXTRA_COMPANIONS } from "@/lib/utils/validation";
+import { isEmail, MAX_EXTRA_COMPANIONS } from "@/lib/utils/validation";
+import { pricingToLines } from "@/lib/utils/pricing-lines";
+import { sendRegistrationReceived } from "@/lib/services/notify";
+import { getPackageMembers, ticketEligible } from "@/lib/services/package";
+import { qrDataUrl } from "@/lib/utils/qr";
 
 /**
  * Layanan pendaftaran — satu-satunya tempat sebuah pendaftaran dibuat.
@@ -134,6 +141,12 @@ export async function createRegistration(
     return { ok: false, error: "Tambahkan minimal satu data anak." };
   }
 
+  // Email pendamping pertama dipakai untuk semua konfirmasi, jadi diperiksa
+  // di server juga — bukan hanya di formulir.
+  if (!isEmail(participants[0]?.companion.email ?? "")) {
+    return { ok: false, error: "Isi alamat email yang valid untuk menerima konfirmasi.", field: "email" };
+  }
+
   for (const group of participants) {
     for (const child of group.children) {
       const problem = birthDateError(String(child.dateOfBirth ?? ""));
@@ -219,7 +232,7 @@ export async function createRegistration(
   }
 
   try {
-    return await db.$transaction(async (tx) => {
+    const outcome = await db.$transaction(async (tx) => {
       // Baris event dikunci selama transaksi. Tanpa kunci, dua keluarga yang
       // mendaftar untuk kursi terakhir pada detik yang sama sama-sama lolos
       // pemeriksaan kuota dan kelas kelebihan peserta.
@@ -236,6 +249,8 @@ export async function createRegistration(
         );
       }
 
+      // Penanda paket: semua anak dari kiriman ini ditutup satu pembayaran.
+      const packageId = randomUUID();
       const created: Registration[] = [];
       // Pendamping pertama yang mengisi formulir adalah yang mengoordinasi
       // pembayaran: tagihan satu paket dibebankan ke pendaftarannya.
@@ -280,6 +295,7 @@ export async function createRegistration(
               qr_source: request.qrSource || null,
               affiliate_code: affiliateCode || null,
               age_override: Boolean(child.ageOverride),
+              package_id: packageId,
             },
           });
           created.push(mapRegistration(row));
@@ -319,6 +335,16 @@ export async function createRegistration(
         },
       };
     });
+
+    // Email konfirmasi dikirim setelah transaksi selesai dan tidak ditunggu:
+    // pendaftaran sudah tersimpan, jadi Gmail yang lambat atau menolak tidak
+    // boleh membuat orang tua melihat "gagal".
+    const leadRegistration = outcome.batch.registrations[0];
+    if (leadRegistration) {
+      const priceLines = isFree ? [] : pricingToLines(outcome.batch.pricing);
+      after(() => sendRegistrationReceived(leadRegistration.id, priceLines));
+    }
+    return outcome;
   } catch (error) {
     if (error instanceof RegistrationRefused) {
       return { ok: false, error: error.message, field: error.field };
@@ -327,9 +353,23 @@ export async function createRegistration(
   }
 }
 
+export interface TicketView {
+  childName: string;
+  registrationNumber: string;
+  /** QR sebagai data URL PNG; isinya nomor pendaftaran. */
+  qr: string;
+  /** ISO; terisi kalau anak ini sudah dipindai di lokasi. */
+  checkedInAt: string | null;
+}
+
 export interface RegistrationStatusView {
   registrationNumber: string;
   eventId: string;
+  /** Dibaca dari database; "—" di layar kalau event-nya sudah dihapus. */
+  eventTitle: string;
+  eventDate: string;
+  eventSlug: string;
+  eventVenue: string;
   status: string;
   paymentStatus: string;
   paymentMethod: PaymentMethod;
@@ -342,6 +382,12 @@ export interface RegistrationStatusView {
   /** Issued when an admin confirms the payment; null until then. */
   invoiceNumber: string | null;
   paidAt: string | null;
+  /** Alasan admin menolak bukti transfer; null kalau tidak sedang ditolak. */
+  rejectionReason: string | null;
+  /** Satu tiket QR per anak di paket ini; kosong sampai lunas (atau kelas gratis). */
+  tickets: TicketView[];
+  /** Bukti transfer yang terakhir dikirim; null kalau belum ada berkas. */
+  proof: { url: string; isPdf: boolean; sentAt: string | null } | null;
 }
 
 /** Dicari lewat access_token acak dari URL — tidak pernah lewat nomor berurutan. */
@@ -350,12 +396,16 @@ export async function getRegistrationByToken(
 ): Promise<RegistrationStatusView | null> {
   // Token bukan uuid sah akan membuat Postgres melempar error; itu "tidak
   // ditemukan", bukan kegagalan server.
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) return null;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) {
+    await logStatusMiss("format-token-salah", token);
+    return null;
+  }
 
   try {
     const row = await db.registrations.findFirst({
       where: { access_token: token },
       select: {
+        id: true,
         registration_number: true,
         event_id: true,
         status: true,
@@ -365,17 +415,46 @@ export async function getRegistrationByToken(
         children: { select: { full_name: true } },
         customers: { select: { full_name: true, whatsapp: true } },
         payments: {
-          select: { id: true, amount: true, expires_at: true, invoice_number: true, paid_at: true },
+          select: {
+            id: true,
+            amount: true,
+            expires_at: true,
+            invoice_number: true,
+            paid_at: true,
+            rejection_reason: true,
+            proof_url: true,
+            proof_submitted_at: true,
+          },
           take: 1,
         },
       },
     });
-    if (!row) return null;
+    if (!row) {
+      await logStatusMiss("tidak-ada-di-database", token);
+      return null;
+    }
 
     const payment = row.payments[0] ?? null;
+    const members = await getPackageMembers(row.id);
+    const tickets: TicketView[] = await Promise.all(
+      members.filter(ticketEligible).map(async (member) => ({
+        childName: member.childName,
+        registrationNumber: member.registrationNumber,
+        qr: await qrDataUrl(member.registrationNumber),
+        checkedInAt: member.checkedInAt ? member.checkedInAt.toISOString() : null,
+      })),
+    );
+    const event = await db.events.findUnique({
+      where: { id: row.event_id },
+      select: { title: true, start_date: true, slug: true, location: true },
+    });
     return {
       registrationNumber: row.registration_number,
       eventId: row.event_id,
+      eventTitle: event?.title ?? "",
+      eventDate: event ? event.start_date.toISOString().slice(0, 10) : "",
+      eventSlug: event?.slug ?? "",
+      eventVenue: String((event?.location as { venue?: string } | null)?.venue ?? ""),
       status: row.status,
       paymentStatus: row.payment_status,
       paymentMethod: row.payment_method as PaymentMethod,
@@ -390,8 +469,37 @@ export async function getRegistrationByToken(
       paymentExpiresAt: payment?.expires_at ? payment.expires_at.toISOString() : null,
       invoiceNumber: payment?.invoice_number ?? null,
       paidAt: payment?.paid_at ? payment.paid_at.toISOString() : null,
+      rejectionReason: payment?.rejection_reason ?? null,
+      tickets,
+      proof: payment?.proof_url
+        ? {
+            // Versi di URL: bukti pengganti tidak boleh tertahan di cache browser.
+            url: `/api/proof/${token}?v=${payment.proof_submitted_at?.getTime() ?? 0}`,
+            isPdf: payment.proof_url.toLowerCase().endsWith(".pdf"),
+            sentAt: payment.proof_submitted_at ? payment.proof_submitted_at.toISOString() : null,
+          }
+        : null,
     };
-  } catch {
+  } catch (error) {
+    await logStatusMiss("galat-server", token, error);
     return null;
+  }
+}
+
+/**
+ * Catatan diagnosis: halaman status yang menjawab "tidak ditemukan" hanya
+ * tercatat di log server dengan alasannya, host yang dipakai pengunjung, dan
+ * jenis perangkatnya. Tanpa ini tiga penyebab berbeda (tautan terpotong, server
+ * lain, galat internal) tampak sama di layar. Token dipotong; tidak ada data diri.
+ */
+async function logStatusMiss(reason: string, token: string, error?: unknown) {
+  try {
+    const h = await headers();
+    console.warn(
+      `[status] ${reason} token=${String(token).slice(0, 12)}… len=${String(token).length} host=${h.get("host")} origin=${h.get("origin")} ua=${(h.get("user-agent") ?? "").slice(0, 90)}`,
+      error ?? "",
+    );
+  } catch {
+    // Diagnosis tidak boleh mengganggu jawaban.
   }
 }

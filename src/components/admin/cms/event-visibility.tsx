@@ -10,9 +10,6 @@ export interface EventVisibilityRow {
   slug: string;
   startDate: string;
   status: string;
-  featured: boolean;
-  showOnEventPage: boolean;
-  showInHistory: boolean;
 }
 
 const STATUS_TONE: Record<string, string> = {
@@ -25,17 +22,10 @@ const STATUS_TONE: Record<string, string> = {
 };
 
 /**
- * Where each event appears on the website. The event itself — title, date,
- * price, everything — is edited in the Event menu; this view only decides
- * placement, so there is exactly one copy of every event in the system.
+ * Daftar event untuk pintasan dari CMS. Event itu sendiri — judul, tanggal,
+ * harga, semuanya — diubah di menu Event, jadi hanya ada satu salinan tiap event.
  */
-export function EventVisibility({
-  rows,
-  action,
-}: {
-  rows: EventVisibilityRow[];
-  action: (formData: FormData) => void | Promise<void>;
-}) {
+export function EventVisibility({ rows }: { rows: EventVisibilityRow[] }) {
   if (rows.length === 0) {
     return (
       <p className="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
@@ -77,53 +67,8 @@ export function EventVisibility({
             </div>
           </div>
 
-          <form action={action} className="mt-3 flex flex-wrap items-center gap-4 border-t border-line pt-3">
-            <input type="hidden" name="eventId" value={row.id} />
-            <Toggle name="featured" label="Tampilkan di Halaman Depan" checked={row.featured} />
-            <Toggle
-              name="showOnEventPage"
-              label="Tampilkan di halaman Event"
-              checked={row.showOnEventPage}
-            />
-            <Toggle
-              name="showInHistory"
-              label="Tampilkan di Yang Sudah Kami Jalankan"
-              checked={row.showInHistory}
-            />
-            <button
-              type="submit"
-              className="ml-auto inline-flex min-h-9 items-center rounded-pill bg-brand px-4 text-xs font-bold text-white"
-            >
-              Simpan
-            </button>
-          </form>
         </li>
       ))}
     </ul>
-  );
-}
-
-function Toggle({
-  name,
-  label,
-  checked,
-}: {
-  name: string;
-  label: string;
-  checked: boolean;
-}) {
-  return (
-    <label className="flex items-center gap-2 text-sm font-semibold text-ink">
-      {/* Posts "false" when the box is left unchecked. */}
-      <input type="hidden" name={name} value="false" />
-      <input
-        type="checkbox"
-        name={name}
-        value="true"
-        defaultChecked={checked}
-        className="size-4 accent-brand"
-      />
-      {label}
-    </label>
   );
 }
