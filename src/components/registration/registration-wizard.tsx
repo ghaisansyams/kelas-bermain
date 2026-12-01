@@ -31,6 +31,7 @@ import {
 } from "@/lib/services/registration";
 import { calculateRegistrationPrice, type PricingConfig, type VoucherDefinition } from "@/lib/pricing";
 import { lookupVoucher, redeemVoucher } from "@/lib/services/voucher";
+import { useSlowHint } from "@/lib/hooks/use-slow-hint";
 import { formatRupiah } from "@/lib/utils/format";
 import {
   clearDraft,
@@ -122,6 +123,7 @@ export function RegistrationWizard({
   const [voucherError, setVoucherError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const slowSubmit = useSlowHint(submitting);
   const [batch, setBatch] = useState<RegistrationBatch | null>(null);
 
   const isFree = event.registration.type === "FREE";
@@ -985,6 +987,11 @@ export function RegistrationWizard({
                   )}
                 </Button>
               </div>
+              {slowSubmit ? (
+                <p role="status" aria-live="polite" className="text-right text-xs font-semibold text-sun-dark">
+                  Masih memproses pendaftaran. Mohon tunggu sebentar dan jangan tutup atau muat ulang halaman ini.
+                </p>
+              ) : null}
             </div>
           </section>
         </div>

@@ -6,6 +6,60 @@ import { buttonStyles } from "@/components/ui/button";
 import { uploadPaymentProof } from "@/lib/services/payment-proof";
 import { formatRupiah } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
+import { useSlowHint } from "@/lib/hooks/use-slow-hint";
+
+/** Sisi terpanjang foto yang dikirim. Cukup tajam untuk membaca nominal dan nama bank. */
+const MAX_EDGE = 2200;
+const JPEG_QUALITY = 0.85;
+/** Di bawah ini dan tidak lebih besar dari MAX_EDGE, foto dikirim apa adanya. */
+const SKIP_BELOW_BYTES = 700 * 1024;
+
+/**
+ * Mengecilkan foto di browser sebelum dikirim. Foto kamera HP 4 sampai 12 MB;
+ * mengunggahnya lewat koneksi seluler memakan belasan detik (dan yang di atas
+ * 5 MB ditolak server). Dikecilkan ke ~2200 px dan JPEG 85% jadi ratusan KB,
+ * tetap terbaca untuk memeriksa transfer. PDF dan berkas yang gagal diproses
+ * dikirim apa adanya. Hasil yang malah lebih besar dibuang.
+ */
+async function shrinkImage(file: File): Promise<File> {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    let bitmap: ImageBitmap;
+    try {
+      // Menghormati arah foto dari EXIF supaya foto tegak tidak jadi miring.
+      bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    } catch {
+      bitmap = await createImageBitmap(file);
+    }
+    const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size <= SKIP_BELOW_BYTES) {
+      bitmap.close();
+      return file;
+    }
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      bitmap.close();
+      return file;
+    }
+    // JPEG tidak punya transparansi; tangkapan layar PNG bisa, jadi dialasi putih.
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, "") || "bukti"}.jpg`, { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
+const kb = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`);
 
 /**
  * Formulir unggah bukti transfer, dibuat seperti formulir biasa: kolom foto,
@@ -34,11 +88,16 @@ export function ProofUploadPanel({
   onSubmitted?: () => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
+  // Berkas yang benar-benar dikirim: foto yang sudah dikecilkan (atau aslinya).
+  const [prepared, setPrepared] = useState<File | null>(null);
+  const [preparing, setPreparing] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [sending, setSending] = useState(false);
+  const slowSend = useSlowHint(sending);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const pickId = useRef(0);
 
   useEffect(() => {
     if (!file || !file.type.startsWith("image/")) {
@@ -56,20 +115,33 @@ export function ProofUploadPanel({
     setError(null);
     setConfirmed(false);
     setFile(chosen);
+    setPrepared(null);
+    setPreparing(true);
+    const id = ++pickId.current;
+    void shrinkImage(chosen).then((result) => {
+      // Abaikan hasil yang terlambat kalau pelanggan sudah memilih foto lain
+      // atau mengosongkan pilihan.
+      if (id !== pickId.current) return;
+      setPrepared(result);
+      setPreparing(false);
+    });
   }
 
   function clearFile() {
+    pickId.current++;
     setFile(null);
+    setPrepared(null);
+    setPreparing(false);
     setConfirmed(false);
     setError(null);
     if (inputRef.current) inputRef.current.value = "";
   }
 
   async function submit() {
-    if (!file || !confirmed || sending) return;
+    if (!file || !prepared || !confirmed || sending || preparing) return;
     setError(null);
     setSending(true);
-    const result = await uploadPaymentProof(accessToken, file);
+    const result = await uploadPaymentProof(accessToken, prepared);
     setSending(false);
     if (!result.ok) {
       setError(result.error);
@@ -79,7 +151,7 @@ export function ProofUploadPanel({
     onSubmitted?.();
   }
 
-  const ready = Boolean(file) && confirmed;
+  const ready = Boolean(file) && Boolean(prepared) && !preparing && confirmed;
   const missing = !file ? "Pilih foto bukti transfer" : !confirmed ? "Centang pernyataan di atas" : "";
 
   return (
@@ -127,12 +199,21 @@ export function ProofUploadPanel({
               {file ? "Ganti foto" : "Pilih foto"}
             </label>
             <span className="min-w-0 text-sm text-ink-soft [overflow-wrap:anywhere]" aria-live="polite">
-              {file ? `${file.name} · ${(file.size / 1024).toFixed(0)} KB` : "Belum ada foto dipilih"}
+              {file ? `${file.name} · ${kb(file.size)}` : "Belum ada foto dipilih"}
             </span>
           </div>
+          {file ? (
+            <p className="mt-2 text-xs font-semibold text-pine-dark" aria-live="polite">
+              {preparing
+                ? "Menyiapkan foto…"
+                : prepared && prepared !== file
+                  ? `Dikecilkan otomatis agar cepat terkirim: ${kb(file.size)} jadi ${kb(prepared.size)}.`
+                  : `Ukuran kirim: ${kb((prepared ?? file).size)}.`}
+            </p>
+          ) : null}
           <p className="mt-2 text-xs text-muted">
-            JPG, PNG, WEBP, atau PDF. Maksimal 5 MB. Hanya tim Kelas Bermain yang bisa melihat
-            berkas ini.
+            JPG, PNG, WEBP, atau PDF. Foto dikecilkan otomatis. Hanya tim Kelas Bermain yang bisa
+            melihat berkas ini.
           </p>
 
           {file ? (
@@ -213,8 +294,13 @@ export function ProofUploadPanel({
             })}
           >
             {sending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />}
-            {sending ? "Mengirim…" : "Kirim"}
+            {sending ? "Mengirim…" : preparing ? "Menyiapkan foto…" : "Kirim"}
           </button>
+          {slowSend ? (
+            <p role="status" aria-live="polite" className="text-xs font-semibold text-sun-dark sm:text-right">
+              Masih mengirim. Koneksi internet sedang lambat, mohon tunggu dan jangan tutup halaman ini.
+            </p>
+          ) : null}
           {!ready && !sending ? <p className="text-xs text-muted sm:text-right">{missing} untuk mengaktifkan tombol Kirim.</p> : null}
         </div>
       </div>

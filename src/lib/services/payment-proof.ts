@@ -54,7 +54,7 @@ export async function uploadPaymentProof(token: string, file: File): Promise<Pro
 
     return await submitProof(token, name);
   } catch {
-    return { ok: false, error: "Berkas gagal diunggah. Coba lagi atau kirim lewat WhatsApp." };
+    return { ok: false, error: "Berkas gagal diunggah. Periksa koneksi internetmu, lalu coba lagi." };
   }
 }
 

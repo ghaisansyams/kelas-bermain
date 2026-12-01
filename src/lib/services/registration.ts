@@ -337,7 +337,7 @@ export async function createRegistration(
     });
 
     // Email konfirmasi dikirim setelah transaksi selesai dan tidak ditunggu:
-    // pendaftaran sudah tersimpan, jadi Gmail yang lambat atau menolak tidak
+    // pendaftaran sudah tersimpan, jadi server email yang lambat atau menolak tidak
     // boleh membuat orang tua melihat "gagal".
     const leadRegistration = outcome.batch.registrations[0];
     if (leadRegistration) {

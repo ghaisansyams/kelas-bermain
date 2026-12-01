@@ -43,7 +43,7 @@ const MAIL_NOTE: Record<string, string> = {
   sent: "Email pemberitahuan sudah dikirim ke pendaftar.",
   "no-email":
     "Pendaftar ini tidak punya alamat email (mendaftar sebelum kolom email ada), jadi tidak ada email yang dikirim.",
-  failed: "Email pemberitahuan gagal terkirim. Cek pengaturan Gmail di server.",
+  failed: "Email pemberitahuan gagal terkirim. Cek pengaturan email (SMTP) di server.",
 };
 
 interface PaymentRow {
