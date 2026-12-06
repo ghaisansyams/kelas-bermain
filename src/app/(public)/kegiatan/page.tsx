@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { buttonStyles } from "@/components/ui/button";
 import { ActivityExplorer } from "@/components/kegiatan/activity-explorer";
 import { PageHeader } from "@/components/layout/page-header";
 import { PAGE_HEADINGS } from "@/lib/cms/home-defaults";
 import { getPageContent, toHeading } from "@/lib/services/cms-website";
 import { Container } from "@/components/ui/container";
+import { EmptyState } from "@/components/ui/empty-state";
 import { siteConfig } from "@/data/site";
 import { getActivities } from "@/lib/services/content";
 
@@ -21,9 +24,15 @@ export const metadata: Metadata = {
 };
 
 export default async function KegiatanPage() {
-  const [activities, pages] = await Promise.all([getActivities(), getPageContent("pages")]);
+  const [activities, pages] = await Promise.all([
+    getActivities(),
+    getPageContent("pages"),
+  ]);
   const heading = toHeading(pages.sections.kegiatan, PAGE_HEADINGS.kegiatan);
-  const participants = activities.reduce((total, item) => total + item.participants, 0);
+  const participants = activities.reduce(
+    (total, item) => total + item.participants,
+    0,
+  );
 
   return (
     <>
@@ -31,18 +40,38 @@ export default async function KegiatanPage() {
         eyebrow={heading.eyebrow}
         title={heading.title}
         description={
-          <>
-            {heading.description} Total{" "}
-            <strong className="font-bold text-ink">
-              {participants.toLocaleString("id-ID")} anak
-            </strong>{" "}
-            terlibat dalam {activities.length} kegiatan yang terdokumentasi di bawah ini.
-          </>
+          activities.length === 0 ? (
+            heading.description
+          ) : (
+            <>
+              {heading.description} Total{" "}
+              <strong className="font-bold text-ink">
+                {participants.toLocaleString("id-ID")} anak
+              </strong>{" "}
+              terlibat dalam {activities.length} kegiatan yang terdokumentasi di
+              bawah ini.
+            </>
+          )
         }
       />
 
       <Container className="py-10 sm:py-14">
-        <ActivityExplorer activities={activities} />
+        {activities.length > 0 ? (
+          <ActivityExplorer activities={activities} />
+        ) : (
+          <EmptyState
+            title="Kegiatan segera hadir"
+            description="Dokumentasi kegiatan kami sedang disiapkan. Sementara itu, lihat jadwal kelas yang bisa kamu ikuti."
+            action={
+              <Link
+                href="/event"
+                className={buttonStyles({ variant: "secondary", size: "sm" })}
+              >
+                Lihat Event
+              </Link>
+            }
+          />
+        )}
       </Container>
     </>
   );

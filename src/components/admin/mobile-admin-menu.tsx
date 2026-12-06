@@ -5,11 +5,12 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { NavBadge, useAdminBadges, type BadgeKey } from "@/components/admin/admin-badges";
 import { cn } from "@/lib/utils/cn";
 
 interface MenuGroup {
   title: string;
-  items: { href: string; label: string }[];
+  items: { href: string; label: string; badge?: BadgeKey }[];
 }
 
 /**
@@ -21,6 +22,7 @@ interface MenuGroup {
 export function MobileAdminMenu({ groups }: { groups: MenuGroup[] }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const { counts, markSeen } = useAdminBadges();
 
   // Pindah halaman menutup menu, jadi tidak perlu menutupnya per tautan.
   useEffect(() => {
@@ -93,6 +95,9 @@ export function MobileAdminMenu({ groups }: { groups: MenuGroup[] }) {
                           <li key={item.href}>
                             <Link
                               href={item.href}
+                              onClick={() => {
+                                if (item.badge) markSeen(item.badge);
+                              }}
                               className={cn(
                                 "flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition-colors",
                                 active
@@ -101,6 +106,7 @@ export function MobileAdminMenu({ groups }: { groups: MenuGroup[] }) {
                               )}
                             >
                               {item.label.replace("CMS — ", "")}
+                              {item.badge ? <NavBadge count={counts[item.badge]} /> : null}
                             </Link>
                           </li>
                         );

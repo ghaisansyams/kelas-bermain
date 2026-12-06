@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Field, Select, TextInput } from "@/components/forms/field";
 import { StepProgress, type WizardStep } from "@/components/registration/steps";
+import { EmailFeedback, useEmailCheck } from "@/components/registration/email-feedback";
 import { RegistrationReceipt } from "@/components/registration/receipt";
 import { Button } from "@/components/ui/button";
 import {
@@ -116,6 +117,8 @@ export function RegistrationWizard({
   const [stepKey, setStepKey] = useState<StepKey>("participants");
   const [mode, setModeState] = useState<RegistrationMode>("PERSONAL");
   const [groups, setGroups] = useState<ParticipantGroup[]>([emptyGroup()]);
+  // Email hanya diisi pendamping pertama; hasil pemeriksaannya dipakai juga saat menekan Lanjut.
+  const emailCheck = useEmailCheck(groups[0]?.companion.email ?? "");
   const [heardFrom, setHeardFrom] = useState<RegistrationSource | "">("");
   const [heardFromError, setHeardFromError] = useState<string | null>(null);
   const [affiliateCode, setAffiliateCode] = useState("");
@@ -351,12 +354,14 @@ export function RegistrationWizard({
   }
 
   function goToConfirm() {
-    const groupErrors = groups.map((group, index) => ({
+    const groupErrors = groups.map((group, index) => {
       // Email hanya diminta dari pendamping pertama: dialah yang menerima
       // konfirmasi dan tagihan untuk seluruh paket.
-      companion: validateParent(group.companion, { requireEmail: index === 0 }),
-      children: group.children.map(validateChild),
-    }));
+      const companion = validateParent(group.companion, { requireEmail: index === 0 });
+      // Alamat yang sudah dipastikan tidak bisa menerima email tidak boleh lanjut.
+      if (index === 0 && !companion.email && emailCheck.blocking) companion.email = emailCheck.blocking;
+      return { companion, children: group.children.map(validateChild) };
+    });
     setGroups((current) =>
       current.map((group, i) => ({
         ...group,
@@ -662,7 +667,7 @@ export function RegistrationWizard({
                       label="Email Aktif"
                       htmlFor={`companion-email-${groupIndex}`}
                       error={group.companionErrors.email}
-                      hint="Konfirmasi dan cara bayar dikirim ke sini. Pastikan benar."
+                      hint="Pastikan email anda benar"
                       required
                     >
                       <TextInput
@@ -676,6 +681,10 @@ export function RegistrationWizard({
                         value={group.companion.email}
                         error={group.companionErrors.email}
                         onChange={(e) => setCompanionField(groupIndex, "email", e.target.value)}
+                      />
+                      <EmailFeedback
+                        check={emailCheck}
+                        onApply={(corrected) => setCompanionField(groupIndex, "email", corrected)}
                       />
                     </Field>
                   ) : null}

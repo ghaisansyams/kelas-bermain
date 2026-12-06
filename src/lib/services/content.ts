@@ -1,10 +1,10 @@
 import "server-only";
 
-import { activities } from "@/data/activities";
 import { getCmsGallery, getCmsTestimonials } from "@/lib/services/cms-content";
 import { getGalleryDriveSettings } from "@/lib/services/gallery-settings";
 import { db } from "@/lib/db";
 import { rowToEventRecord, type EventRow } from "./event-mapper";
+import { rowToActivityRecord } from "./activity-mapper";
 import { getEventCategories } from "@/lib/services/event-categories";
 import { resolveCategoryStyle, type CategoryDef } from "@/lib/utils/event-categories";
 import { galleryDrive, galleryFeatured, galleryItems } from "@/data/gallery";
@@ -178,18 +178,36 @@ export async function getEventTimeline(
   return all.filter((event) => event.slug !== slug).slice(0, limit);
 }
 
+/**
+ * Kegiatan yang sudah ditayangkan, terbaru dulu. Sumbernya tabel `activities`
+ * (admin: menu Kegiatan). Kalau database tidak terjangkau, daftarnya kosong:
+ * tidak ada salinan lain di kode, supaya kegiatan yang sudah dihapus admin
+ * tidak muncul kembali.
+ */
 export async function getActivities(): Promise<ActivityRecord[]> {
-  return activities
-    .filter((activity) => activity.published)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  try {
+    const [rows, categories] = await Promise.all([
+      db.activities.findMany({ where: { published: true }, orderBy: [{ date: "desc" }, { created_at: "desc" }] }),
+      getEventCategories(),
+    ]);
+    return rows.map((row) => {
+      const record = rowToActivityRecord(row);
+      return { ...record, categoryTone: resolveCategoryStyle(record.category, categories).tone };
+    });
+  } catch (error) {
+    console.error("[kegiatan] gagal memuat dari database", error);
+    return [];
+  }
 }
 
 export async function getActivityBySlug(slug: string): Promise<ActivityRecord | null> {
-  return activities.find((item) => item.slug === slug && item.published) ?? null;
+  const all = await getActivities();
+  return all.find((item) => item.slug === slug) ?? null;
 }
 
 export async function getActivitySlugs(): Promise<string[]> {
-  return activities.filter((activity) => activity.published).map((a) => a.slug);
+  const all = await getActivities();
+  return all.map((activity) => activity.slug);
 }
 
 export async function getRelatedActivities(

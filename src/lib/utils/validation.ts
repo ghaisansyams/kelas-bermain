@@ -1,4 +1,5 @@
 import { ageFromBirthDate, birthDateError } from "@/lib/utils/age";
+import { emailHardProblem } from "@/lib/utils/email-check";
 
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;
 
@@ -65,8 +66,10 @@ export function validateParent(
   if (!isPhone(values.whatsapp)) {
     errors.whatsapp = "Gunakan format nomor Indonesia, contoh 08123456789.";
   }
-  if (options.requireEmail && !isEmail(values.email ?? "")) {
-    errors.email = "Isi alamat email yang benar, contoh: nama@gmail.com.";
+  if (options.requireEmail) {
+    // Format salah, atau nama Gmail yang mustahil ada (garis bawah, titik ganda, dst).
+    const problem = emailHardProblem(values.email ?? "");
+    if (problem) errors.email = problem;
   }
   if (values.domicile.trim().length < 3) {
     errors.domicile = "Isi domisili, contoh: Pekayon, Jakarta Timur.";

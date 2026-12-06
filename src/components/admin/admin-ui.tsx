@@ -12,11 +12,12 @@ export function PageHeader({
 }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
+      <div className="min-w-0">
         <h1 className="text-xl font-extrabold text-ink sm:text-2xl">{title}</h1>
         {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
       </div>
-      {action}
+      {/* shrink-0: deskripsi panjang tidak boleh menjepit tombol sampai bertumpuk ke bawah. */}
+      {action ? <div className="shrink-0">{action}</div> : null}
     </div>
   );
 }

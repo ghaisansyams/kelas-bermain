@@ -1,7 +1,8 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { isEmail } from "@/lib/utils/validation";
+import { emailHardProblem, isBlockingVerdict, verdictMessage } from "@/lib/utils/email-check";
+import { verifyEmail } from "@/lib/services/email-verify";
 import { sendRegistrationReceived } from "@/lib/services/notify";
 
 /**
@@ -69,8 +70,11 @@ export async function updateRegistrationEmail(token: string, rawEmail: string): 
   if (!UUID.test(token)) return { ok: false, error: "Tautan tidak valid." };
 
   const email = String(rawEmail ?? "").trim().toLowerCase();
-  if (!isEmail(email) || email.length > 255) {
-    return { ok: false, error: "Isi alamat email yang benar, contoh: nama@gmail.com." };
+  const hardProblem = emailHardProblem(email);
+  if (hardProblem) return { ok: false, error: hardProblem };
+  const verdict = await verifyEmail(email);
+  if (isBlockingVerdict(verdict)) {
+    return { ok: false, error: verdictMessage(verdict) ?? "Alamat email ini tidak bisa menerima email." };
   }
 
   const now = Date.now();

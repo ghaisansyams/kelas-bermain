@@ -107,12 +107,15 @@ export default async function HomePage() {
     join_steps: (
       <JoinSteps heading={toHeading(s.join_steps, JOIN_STEPS_HEADING)} steps={toJoinSteps(joinStepItems)} />
     ),
-    activities: (
-      <ActivityPreview
-        activities={activities.slice(0, sectionLimit(s.activities, 3))}
-        heading={toHeading(s.activities, ACTIVITIES_HEADING)}
-      />
-    ),
+    // Tanpa kegiatan, bagian ini hilang sama sekali dari beranda: judul dan
+    // tombol "Semua Kegiatan" tanpa isi hanya membingungkan pengunjung.
+    activities:
+      activities.length > 0 ? (
+        <ActivityPreview
+          activities={activities.slice(0, sectionLimit(s.activities, 3))}
+          heading={toHeading(s.activities, ACTIVITIES_HEADING)}
+        />
+      ) : null,
     gallery: (
       <GalleryPreview
         drive={gallery}

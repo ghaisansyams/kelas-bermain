@@ -20,6 +20,8 @@ import { formatDate } from "@/lib/utils/date";
 import { createPayment, type PaymentInstruction } from "./payment";
 import { birthDateError, freeChildFlags } from "@/lib/utils/age";
 import { isEmail, MAX_EXTRA_COMPANIONS } from "@/lib/utils/validation";
+import { emailHardProblem, isBlockingVerdict, verdictMessage } from "@/lib/utils/email-check";
+import { verifyEmail } from "@/lib/services/email-verify";
 import { pricingToLines } from "@/lib/utils/pricing-lines";
 import { sendRegistrationReceived } from "@/lib/services/notify";
 import { getPackageMembers, ticketEligible } from "@/lib/services/package";
@@ -143,8 +145,18 @@ export async function createRegistration(
 
   // Email pendamping pertama dipakai untuk semua konfirmasi, jadi diperiksa
   // di server juga — bukan hanya di formulir.
-  if (!isEmail(participants[0]?.companion.email ?? "")) {
+  const leadEmail = participants[0]?.companion.email ?? "";
+  if (!isEmail(leadEmail)) {
     return { ok: false, error: "Isi alamat email yang valid untuk menerima konfirmasi.", field: "email" };
+  }
+  const hardProblem = emailHardProblem(leadEmail);
+  if (hardProblem) return { ok: false, error: hardProblem, field: "email" };
+  // Alamat yang pasti tidak bisa menerima email (akun Gmail tidak ada, domain tanpa
+  // server email) ditolak di sini; tagihannya tidak akan pernah sampai. Hasil yang
+  // "tidak bisa dipastikan" tidak menghalangi pendaftaran.
+  const verdict = await verifyEmail(leadEmail);
+  if (isBlockingVerdict(verdict)) {
+    return { ok: false, error: verdictMessage(verdict) ?? "Alamat email ini tidak bisa menerima email.", field: "email" };
   }
 
   for (const group of participants) {

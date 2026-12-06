@@ -6,7 +6,7 @@ import type { ActivityCategory, ActivityRecord } from "@/lib/types";
 import { cn } from "@/lib/utils/cn";
 import { formatDateRange } from "@/lib/utils/date";
 
-export const activityCategoryLabel: Record<ActivityCategory, string> = {
+export const activityCategoryLabel: Record<string, string> = {
   Profesi: "Profesi",
   Kuliner: "Kuliner",
   Alam: "Alam",
@@ -15,7 +15,7 @@ export const activityCategoryLabel: Record<ActivityCategory, string> = {
   Outdoor: "Luar Ruang",
 };
 
-export const activityCategoryTone: Record<ActivityCategory, BadgeTone> = {
+export const activityCategoryTone: Record<string, BadgeTone> = {
   Profesi: "brand",
   Kuliner: "sun",
   Alam: "leaf",
@@ -23,6 +23,15 @@ export const activityCategoryTone: Record<ActivityCategory, BadgeTone> = {
   Eksplorasi: "sky",
   Outdoor: "pine",
 };
+
+/** Kategori buatan admin tidak ada di daftar di atas: namanya dipakai apa adanya. */
+export function activityLabel(category: ActivityCategory): string {
+  return activityCategoryLabel[category] ?? category;
+}
+
+export function activityTone(activity: Pick<ActivityRecord, "category" | "categoryTone">): BadgeTone {
+  return activity.categoryTone ?? activityCategoryTone[activity.category] ?? "neutral";
+}
 
 export function ActivityCard({
   activity,
@@ -59,10 +68,10 @@ export function ActivityCard({
         />
         <div className="absolute left-3 top-3">
           <Badge
-            tone={activityCategoryTone[activity.category]}
+            tone={activityTone(activity)}
             className="bg-surface/95 backdrop-blur-sm"
           >
-            {activityCategoryLabel[activity.category]}
+            {activityLabel(activity.category)}
           </Badge>
         </div>
         {activity.galleryIds.length > 0 ? (

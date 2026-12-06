@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   Award,
   BookOpen,
@@ -7,6 +6,7 @@ import {
   CalendarCheck,
   CalendarDays,
   ClipboardList,
+  Flag,
   Handshake,
   History,
   Image as ImageIcon,
@@ -23,11 +23,15 @@ import {
   Wallet,
 } from "lucide-react";
 import { LogoLockup } from "@/components/brand/logo";
+import { AdminBadgesProvider, AdminNavLink, type BadgeKey } from "@/components/admin/admin-badges";
 import { MobileAdminMenu } from "@/components/admin/mobile-admin-menu";
 import type { AdminSession } from "@/lib/admin/auth";
 import { signOutAction } from "@/app/admin/actions";
 
-const NAV_GROUPS: { title: string; items: { href: string; label: string; icon: typeof LayoutDashboard }[] }[] = [
+const NAV_GROUPS: {
+  title: string;
+  items: { href: string; label: string; icon: typeof LayoutDashboard; badge?: BadgeKey }[];
+}[] = [
   {
     title: "Ringkasan",
     items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard }],
@@ -38,7 +42,7 @@ const NAV_GROUPS: { title: string; items: { href: string; label: string; icon: t
       { href: "/admin/customers", label: "Pendamping", icon: Users },
       { href: "/admin/children", label: "Anak", icon: Baby },
       { href: "/admin/events", label: "Event", icon: CalendarDays },
-      { href: "/admin/registrations", label: "Registrasi", icon: ClipboardList },
+      { href: "/admin/registrations", label: "Registrasi", icon: ClipboardList, badge: "registrations" },
       { href: "/admin/scan", label: "Scan Tiket", icon: ScanLine },
       { href: "/admin/attendance", label: "Kehadiran", icon: CalendarCheck },
       { href: "/admin/payments", label: "Pembayaran", icon: Receipt },
@@ -51,6 +55,7 @@ const NAV_GROUPS: { title: string; items: { href: string; label: string; icon: t
     title: "Website",
     items: [
       { href: "/admin/cms", label: "CMS Website", icon: PanelsTopLeft },
+      { href: "/admin/kegiatan", label: "Kegiatan", icon: Flag },
       { href: "/admin/media", label: "Media Library", icon: ImageIcon },
     ],
   },
@@ -76,12 +81,16 @@ const NAV_GROUPS: { title: string; items: { href: string; label: string; icon: t
 /** Admin chrome. Only modules that actually work are listed — no dead links. */
 export function AdminShell({
   session,
+  badges,
   children,
 }: {
   session: AdminSession;
+  /** Angka awal pemberitahuan sidebar, dihitung server untuk admin ini. */
+  badges: Record<BadgeKey, number>;
   children: React.ReactNode;
 }) {
   return (
+    <AdminBadgesProvider initial={badges}>
     <div className="flex min-h-screen bg-canvas-deep/40">
       <aside className="hidden w-64 shrink-0 border-r border-line bg-surface lg:block">
         <div className="flex h-16 items-center gap-2.5 border-b border-line px-5">
@@ -99,13 +108,14 @@ export function AdminShell({
               <ul className="mt-2 space-y-1">
                 {group.items.map((item) => (
                   <li key={item.href}>
-                    <Link
+                    <AdminNavLink
                       href={item.href}
+                      badge={item.badge}
                       className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-ink-soft transition-colors hover:bg-canvas-deep hover:text-ink"
                     >
                       <item.icon className="size-4" aria-hidden />
                       {item.label}
-                    </Link>
+                    </AdminNavLink>
                   </li>
                 ))}
               </ul>
@@ -119,7 +129,7 @@ export function AdminShell({
           <MobileAdminMenu
             groups={NAV_GROUPS.map((group) => ({
               title: group.title,
-              items: group.items.map((item) => ({ href: item.href, label: item.label })),
+              items: group.items.map((item) => ({ href: item.href, label: item.label, badge: item.badge })),
             }))}
           />
           <div className="ml-auto flex items-center gap-3">
@@ -142,5 +152,6 @@ export function AdminShell({
         <main className="min-w-0 flex-1 p-5 sm:p-8">{children}</main>
       </div>
     </div>
+    </AdminBadgesProvider>
   );
 }

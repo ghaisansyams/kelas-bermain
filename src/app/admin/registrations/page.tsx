@@ -13,6 +13,7 @@ import {
   Td,
   Th,
 } from "@/components/admin/data-table";
+import { WhatsappDialog } from "@/components/admin/whatsapp-dialog";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getEvents } from "@/lib/services/content";
 import { db } from "@/lib/db";
@@ -152,11 +153,12 @@ export default async function AdminRegistrationsPage({
                 <Th>Tagihan</Th>
                 <Th>Status</Th>
                 <Th>Pembayaran</Th>
+                <Th>Hubungi</Th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {rows.length === 0 ? (
-                <EmptyRow colSpan={8}>Belum ada registrasi.</EmptyRow>
+                <EmptyRow colSpan={9}>Belum ada registrasi.</EmptyRow>
               ) : (
                 rows.map((row) => {
                   const reg = REGISTRATION_LABEL[row.status] ?? { text: row.status, tone: "grey" };
@@ -197,6 +199,9 @@ export default async function AdminRegistrationsPage({
                       </Td>
                       <Td>
                         <StatusBadge tone={pay.tone}>{pay.text}</StatusBadge>
+                      </Td>
+                      <Td>
+                        <WhatsappDialog registrationId={row.id} />
                       </Td>
                     </tr>
                   );

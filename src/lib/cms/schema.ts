@@ -193,7 +193,7 @@ export const HOME_PAGE: PageDef = {
     {
       key: "activities",
       label: "Yang Sudah Kami Jalankan",
-      description: "Kegiatan yang sudah selesai. Datanya diambil otomatis dari Event.",
+      description: "Kegiatan yang sudah berjalan. Isi kartunya diatur di menu Kegiatan; di sini hanya judul bagian dan jumlah yang tampil.",
       dataDriven: true,
       fields: [
         ...headingFields,

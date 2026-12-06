@@ -14,6 +14,12 @@ import {
   type MailLine,
 } from "@/lib/email/templates";
 import { getPackageMembers, ticketEligible } from "@/lib/services/package";
+import {
+  buildWhatsappTemplates,
+  recommendedTemplate,
+  type WhatsappTemplate,
+  type WhatsappTemplateKey,
+} from "@/lib/whatsapp/templates";
 import { qrPng } from "@/lib/utils/qr";
 import { formatDateRange } from "@/lib/utils/date";
 import { formatRupiah } from "@/lib/utils/format";
@@ -33,6 +39,9 @@ export type MailOutcome = "sent" | "no-email" | "failed";
 interface Context {
   parentName: string;
   email: string | null;
+  whatsapp: string;
+  /** Status pembayaran saat ini (PENDING, WAITING_VERIFICATION, PAID, ...); kosong untuk kelas gratis. */
+  paymentStatus: string | null;
   event: MailEvent;
   children: MailChild[];
   /** Anak yang berhak atas tiket QR (lunas atau kelas gratis). */
@@ -66,9 +75,9 @@ async function loadContext(registrationId: string): Promise<Context | null> {
       event_id: true,
       payment_method: true,
       amount: true,
-      customers: { select: { full_name: true, email: true } },
+      customers: { select: { full_name: true, email: true, whatsapp: true } },
       payments: {
-        select: { amount: true, invoice_number: true, expires_at: true, rejection_reason: true },
+        select: { amount: true, status: true, invoice_number: true, expires_at: true, rejection_reason: true },
         take: 1,
       },
     },
@@ -97,6 +106,8 @@ async function loadContext(registrationId: string): Promise<Context | null> {
   return {
     parentName: lead.customers.full_name,
     email: lead.customers.email?.trim() || null,
+    whatsapp: lead.customers.whatsapp,
+    paymentStatus: payment?.status ?? null,
     event: {
       title: event.title,
       date: formatDateRange(event.start_date.toISOString(), event.end_date.toISOString()),
@@ -243,5 +254,86 @@ export async function sendPaymentRejected(paymentId: string, reason: string): Pr
   } catch (error) {
     console.error("[email] ditolak", error);
     return "failed";
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* WhatsApp manual                                                     */
+/* ------------------------------------------------------------------ */
+
+export type WhatsappMessages =
+  | {
+      ok: true;
+      parentName: string;
+      whatsapp: string;
+      /** Alamat email yang tersimpan, ditampilkan supaya admin bisa membandingkan dengan keluhan pendaftar. */
+      email: string | null;
+      leadNumber: string;
+      templates: WhatsappTemplate[];
+      recommended: WhatsappTemplateKey;
+    }
+  | { ok: false; error: string };
+
+/**
+ * Pendaftaran yang memegang tagihan untuk satu paket. Dipanggil dengan id
+ * pendaftaran mana pun dari paket itu (daftar Registrasi menampilkan satu baris
+ * per anak), supaya pesannya selalu memuat total dan semua anak.
+ */
+async function resolveLead(registrationId: string): Promise<string | null> {
+  const row = await db.registrations.findUnique({
+    where: { id: registrationId },
+    select: { id: true, package_id: true },
+  });
+  if (!row) return null;
+  if (!row.package_id) return row.id;
+  const lead = await db.registrations.findFirst({
+    where: { package_id: row.package_id, payments: { some: {} } },
+    select: { id: true },
+    orderBy: { registration_number: "asc" },
+  });
+  return lead?.id ?? row.id;
+}
+
+/**
+ * Pesan WhatsApp manual untuk satu pendaftaran, isinya sama dengan email
+ * otomatis. Hanya dibaca; tidak ada yang dikirim dari sini. Dibangun dari
+ * database seperti email, jadi angkanya selalu sama dengan yang tercatat.
+ */
+export async function loadWhatsappMessages(registrationId: string): Promise<WhatsappMessages> {
+  try {
+    const leadId = await resolveLead(registrationId);
+    const ctx = leadId ? await loadContext(leadId) : null;
+    if (!ctx) return { ok: false, error: "Pendaftaran tidak ditemukan." };
+
+    const templates = buildWhatsappTemplates(
+      {
+        parentName: ctx.parentName,
+        event: ctx.event,
+        children: ctx.children,
+        leadNumber: ctx.leadNumber,
+        total: formatRupiah(ctx.total),
+        invoiceNumber: ctx.invoiceNumber,
+        accounts: paymentAccounts,
+        deadline: ctx.expiresAt ? formatDeadline(ctx.expiresAt) : undefined,
+        statusUrl: statusUrl(ctx.accessToken),
+        rejectionReason: ctx.rejectionReason,
+        officeHours: siteConfig.officeHours,
+        siteName: siteConfig.name,
+      },
+      ctx.needsPayment,
+    );
+
+    return {
+      ok: true,
+      parentName: ctx.parentName,
+      whatsapp: ctx.whatsapp,
+      email: ctx.email,
+      leadNumber: ctx.leadNumber,
+      templates,
+      recommended: recommendedTemplate(ctx.paymentStatus, ctx.needsPayment),
+    };
+  } catch (error) {
+    console.error("[whatsapp] pesan manual", error);
+    return { ok: false, error: "Pesan gagal dimuat. Coba lagi." };
   }
 }

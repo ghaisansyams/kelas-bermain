@@ -7,7 +7,8 @@ import { buttonStyles } from "@/components/ui/button";
 import { Confetti } from "@/components/ui/playful";
 import type { RegistrationBatch } from "@/lib/services/registration";
 import { resendRegistrationEmail, updateRegistrationEmail } from "@/lib/services/registration-email";
-import { isEmail } from "@/lib/utils/validation";
+import { EmailFeedback, useEmailCheck } from "@/components/registration/email-feedback";
+import { emailHardProblem } from "@/lib/utils/email-check";
 import type { EventView } from "@/lib/types";
 import { formatDateRange } from "@/lib/utils/date";
 import { formatRupiah } from "@/lib/utils/format";
@@ -50,13 +51,15 @@ export function RegistrationReceipt({
   const [email, setEmail] = useState(initialEmail);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(initialEmail);
+  const draftCheck = useEmailCheck(editing ? draft : "");
   const [editError, setEditError] = useState("");
   const [saving, setSaving] = useState(false);
 
   async function handleSaveEmail() {
     const value = draft.trim();
-    if (!isEmail(value)) {
-      setEditError("Isi alamat email yang benar, contoh: nama@gmail.com.");
+    const problem = emailHardProblem(value) ?? draftCheck.blocking;
+    if (problem) {
+      setEditError(problem);
       return;
     }
     setSaving(true);
@@ -145,6 +148,7 @@ export function RegistrationReceipt({
                   aria-invalid={editError ? true : undefined}
                   className="block min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-[0.9375rem] text-ink focus:border-brand focus:outline-none"
                 />
+                <EmailFeedback check={draftCheck} onApply={(corrected) => { setDraft(corrected); setEditError(""); }} />
                 <p className="mt-1.5 text-xs leading-relaxed text-muted">
                   Setelah disimpan, tagihan dikirim ulang ke alamat ini.
                 </p>

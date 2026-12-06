@@ -7,8 +7,8 @@ import { GalleryGrid } from "@/components/gallery/gallery-grid";
 import { EventAgenda, SectionBlock } from "@/components/event/event-detail-sections";
 import {
   ActivityCard,
-  activityCategoryLabel,
-  activityCategoryTone,
+  activityLabel,
+  activityTone,
 } from "@/components/kegiatan/activity-card";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
@@ -99,10 +99,10 @@ export default async function ActivityDetailPage({
 
           <div className="mt-4">
             <Badge
-              tone={activityCategoryTone[activity.category]}
+              tone={activityTone(activity)}
               className="bg-surface/95"
             >
-              {activityCategoryLabel[activity.category]}
+              {activityLabel(activity.category)}
             </Badge>
           </div>
 

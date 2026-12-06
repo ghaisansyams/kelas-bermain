@@ -78,7 +78,12 @@ export const GUIDE: GuideChapter[] = [
       },
       {
         title: "Menayangkan event",
-        body: "Saat menekan Simpan Event pada event baru, akan muncul pertanyaan: Tayangkan sekarang atau Simpan sebagai draft dulu. Tayangkan sekarang membuat event langsung tampil di website. Draft belum terlihat pengunjung. Event draft bisa ditayangkan kapan saja lewat tombol Tayangkan di website di bagian atas halaman event, dan event yang sudah tampil bisa disembunyikan lagi dengan tombol di tempat yang sama. Setelah kegiatan selesai, buka Status lainnya di bagian Tampil di website dan pilih Selesai supaya masuk bagian Yang Sudah Kami Jalankan.",
+        body: "Saat menekan Simpan Event pada event baru, akan muncul pertanyaan: Tayangkan sekarang atau Simpan sebagai draft dulu. Tayangkan sekarang membuat event langsung tampil di website. Draft belum terlihat pengunjung. Event draft bisa ditayangkan kapan saja lewat tombol Tayangkan di website di bagian atas halaman event, dan event yang sudah tampil bisa disembunyikan lagi dengan tombol di tempat yang sama.",
+      },
+      {
+        title: "Kegiatan yang sudah berjalan (menu Kegiatan)",
+        body: "Bagian Yang Sudah Kami Jalankan di beranda dan halaman Kegiatan tidak terisi otomatis dari Event. Isinya diatur sendiri di menu Kegiatan: Kegiatan Baru, isi judul, kategori, cerita, gambar sampul, tanggal, lokasi, jumlah peserta, sorotan, dan linimasa, lalu pilih Tampil di website atau draft. Tombol Sembunyikan menarik satu kegiatan dari website tanpa menghapusnya. Tombol Hapus semua mengosongkan seluruh daftar setelah mengetik HAPUS SEMUA; kalau kosong, bagian itu hilang dari beranda.",
+        href: "/admin/kegiatan",
       },
       {
         title: "Foto Tentang Event dan daftar ketentuan",
@@ -121,6 +126,11 @@ export const GUIDE: GuideChapter[] = [
     summary: "Memverifikasi transfer, refund, dan membaca laporan.",
     icon: "wallet",
     steps: [
+      {
+        title: "Email pendaftar salah atau tidak sampai: kirim lewat WhatsApp",
+        body: "Email otomatis (tagihan, bukti diterima, lunas, bukti ditolak) hanya terkirim ke alamat yang diisi pendaftar. Kalau pendaftar mengeluh emailnya tidak masuk atau salah ketik, buka menu Pembayaran atau Registrasi dan tekan tombol WhatsApp di baris pendaftar itu. Pilih pesannya (yang cocok dengan status sudah ditandai Disarankan), sunting kalau perlu, lalu Buka WhatsApp dan tekan Kirim sendiri. Isinya sama dengan email, termasuk nomor rekening dan tautan unggah bukti atau tiket QR. Sistem tidak mengirim apa pun otomatis lewat WhatsApp, dan pembukaannya tercatat di Activity Log.",
+        href: "/admin/payments",
+      },
       {
         title: "Nomor invoice terbit otomatis",
         body: "Begitu kamu menekan Konfirmasi Lunas, sistem membuat nomor invoice, mencatat pemasukan di Keuangan, dan menulis jejak audit — semuanya sekaligus. Orang tua bisa melihat nomor invoicenya di halaman status pendaftaran mereka.",

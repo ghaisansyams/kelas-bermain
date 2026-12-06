@@ -65,6 +65,8 @@ model admin_users {
   role       String   @default("STAFF")
   status     String   @default("ACTIVE")
   created_at DateTime @default(now()) @db.Timestamptz(6)
+  /// Terakhir kali admin ini membuka menu Registrasi; pendaftaran yang lebih baru dihitung "baru" di badge sidebar.
+  registrations_seen_at DateTime @default(now()) @db.Timestamptz(6)
   users      users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
 }
@@ -460,4 +462,28 @@ model event_categories {
   image_alt  String   @default("")
   sort_order Int      @default(0)
   created_at DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model activities {
+  id            String    @id
+  slug          String    @unique
+  title         String
+  summary       String    @default("")
+  description   Json      @default("[]")
+  category      String
+  cover         Json
+  date          DateTime  @db.Date
+  end_date      DateTime? @db.Date
+  location      Json      @default("{}")
+  participants  Int       @default(0)
+  highlights    Json      @default("[]")
+  timeline      Json      @default("[]")
+  gallery_ids   Json      @default("[]")
+  related_slugs Json      @default("[]")
+  published     Boolean   @default(false)
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([date(sort: Desc)])
+  @@index([published])
 }

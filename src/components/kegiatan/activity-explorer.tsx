@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { PackageOpen } from "lucide-react";
 import {
   ActivityCard,
-  activityCategoryLabel,
+  activityLabel,
 } from "@/components/kegiatan/activity-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -48,7 +48,7 @@ export function ActivityExplorer({ activities }: { activities: ActivityRecord[] 
             key={value}
             active={category === value}
             onClick={() => setCategory(value)}
-            label={activityCategoryLabel[value]}
+            label={activityLabel(value)}
             count={count}
           />
         ))}

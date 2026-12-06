@@ -134,7 +134,19 @@ export interface AgendaDraft {
 }
 
 /** Agenda rows: a short time field next to the activity, no "|" syntax to remember. */
-export function AgendaInput({ initial }: { initial: AgendaDraft[] }) {
+export function AgendaInput({
+  initial,
+  itemLabel = "rundown",
+  addLabel = "Tambah rundown",
+  showPaste = true,
+}: {
+  initial: AgendaDraft[];
+  /** Untuk pembaca layar dan tombol hapus, mis. "linimasa". */
+  itemLabel?: string;
+  addLabel?: string;
+  /** Kotak "tempel sekaligus" dari WhatsApp atau Word. */
+  showPaste?: boolean;
+}) {
   const [rows, setRows] = useState(() =>
     (initial.length > 0 ? initial : [{ time: "", title: "" }]).map((item) => ({
       key: rowKey(),
@@ -171,7 +183,7 @@ export function AgendaInput({ initial }: { initial: AgendaDraft[] }) {
             <TextInput
               id={`agendaTime-${index}`}
               name="agendaTime"
-              aria-label={`Jam rundown ${index + 1}`}
+              aria-label={`Jam ${itemLabel} ${index + 1}`}
               value={row.time}
               placeholder="09.00"
               onChange={(event) => update(row.key, { time: event.target.value })}
@@ -180,14 +192,14 @@ export function AgendaInput({ initial }: { initial: AgendaDraft[] }) {
             <TextInput
               id={`agendaTitle-${index}`}
               name="agendaTitle"
-              aria-label={`Kegiatan rundown ${index + 1}`}
+              aria-label={`Kegiatan ${itemLabel} ${index + 1}`}
               value={row.title}
               placeholder="Registrasi ulang"
               onChange={(event) => update(row.key, { title: event.target.value })}
             />
             <button
               type="button"
-              aria-label={`Hapus rundown ${index + 1}`}
+              aria-label={`Hapus ${itemLabel} ${index + 1}`}
               onClick={() =>
                 setRows((current) =>
                   current.length > 1
@@ -208,8 +220,9 @@ export function AgendaInput({ initial }: { initial: AgendaDraft[] }) {
         className={addButtonClass}
       >
         <Plus className="size-4" aria-hidden />
-        Tambah rundown
+        {addLabel}
       </button>
+      {showPaste ? (
       <details className="rounded-xl border border-line bg-canvas-deep/40 p-3 text-sm">
         <summary className="flex cursor-pointer items-center gap-2 font-semibold text-ink-soft hover:text-brand">
           <ClipboardPaste className="size-4" aria-hidden />
@@ -240,6 +253,7 @@ export function AgendaInput({ initial }: { initial: AgendaDraft[] }) {
           </div>
         </div>
       </details>
+      ) : null}
     </div>
   );
 }

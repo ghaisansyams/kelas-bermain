@@ -16,7 +16,7 @@ import type { CategoryTone } from "@/lib/utils/event-categories";
  */
 export type EventCategory = string;
 
-/** Enam kategori awal. Kegiatan (data tetap di kode) hanya memakai ini. */
+/** Enam kategori awal. */
 export type BuiltinCategory =
   | "Profesi"
   | "Kuliner"
@@ -176,8 +176,8 @@ export interface EventView extends EventRecord {
   categoryImage: ImageAsset;
 }
 
-/** Activities use the same taxonomy as events. */
-export type ActivityCategory = BuiltinCategory;
+/** Activities use the same taxonomy as events: the names set in Event, Kategori. */
+export type ActivityCategory = EventCategory;
 
 export interface ActivityHighlight {
   label: string;
@@ -191,6 +191,8 @@ export interface ActivityRecord {
   summary: string;
   description: string[];
   category: ActivityCategory;
+  /** Badge colour of the category, resolved on the server from Event, Kategori. */
+  categoryTone?: CategoryTone;
   cover: ImageAsset;
   date: string;
   endDate?: string;

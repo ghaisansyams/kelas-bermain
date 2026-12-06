@@ -6,6 +6,7 @@ import {
 import { ProofViewer } from "@/components/admin/proof-viewer";
 import { Card, Notice, PageHeader, StatCard } from "@/components/admin/admin-ui";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import { WhatsappDialog } from "@/components/admin/whatsapp-dialog";
 import {
   EmptyRow,
   FilterBar,
@@ -42,8 +43,9 @@ const STATUS_NOTICE: Record<string, { tone: "success" | "error"; text: string }>
 const MAIL_NOTE: Record<string, string> = {
   sent: "Email pemberitahuan sudah dikirim ke pendaftar.",
   "no-email":
-    "Pendaftar ini tidak punya alamat email (mendaftar sebelum kolom email ada), jadi tidak ada email yang dikirim.",
-  failed: "Email pemberitahuan gagal terkirim. Cek pengaturan email (SMTP) di server.",
+    "Pendaftar ini tidak punya alamat email (mendaftar sebelum kolom email ada), jadi tidak ada email yang dikirim. Hubungi lewat tombol WhatsApp di baris ini.",
+  failed:
+    "Email pemberitahuan gagal terkirim. Cek pengaturan email (SMTP) di server, atau kirim pesannya lewat tombol WhatsApp di baris ini.",
 };
 
 interface PaymentRow {
@@ -59,7 +61,7 @@ interface PaymentRow {
   proof_submitted_at: Date | null;
   rejection_reason: string | null;
   event_id: string;
-  registrations: { registration_number: string; children: { full_name: string } | null } | null;
+  registrations: { id: string; registration_number: string; children: { full_name: string } | null } | null;
   customers: { full_name: string; whatsapp: string } | null;
 }
 
@@ -133,7 +135,7 @@ export default async function AdminPaymentsPage({
           rejection_reason: true,
           event_id: true,
           registrations: {
-            select: { registration_number: true, children: { select: { full_name: true } } },
+            select: { id: true, registration_number: true, children: { select: { full_name: true } } },
           },
           customers: { select: { full_name: true, whatsapp: true } },
         },
@@ -203,7 +205,7 @@ export default async function AdminPaymentsPage({
     <div className="space-y-5">
       <PageHeader
         title="Pembayaran"
-        description="Periksa bukti transfer yang masuk, lalu konfirmasi atau tolak. Pendaftar langsung diberi tahu lewat email."
+        description="Periksa bukti transfer yang masuk, lalu konfirmasi atau tolak. Pendaftar langsung diberi tahu lewat email. Kalau emailnya salah atau tidak sampai, kirim pesan yang sama lewat tombol WhatsApp."
       />
 
       {noticeConfig ? (
@@ -357,6 +359,7 @@ export default async function AdminPaymentsPage({
                         ) : null}
                       </Td>
                       <Td className="align-top">
+                        <div className="flex w-full flex-col gap-1.5">
                         {canAct ? (
                           <div className="flex w-full flex-col gap-1.5">
                             <ConfirmDialog
@@ -406,9 +409,9 @@ export default async function AdminPaymentsPage({
                               placeholder: "Contoh: peserta batal hadir",
                             }}
                           />
-                        ) : (
-                          <span className="text-xs text-muted">—</span>
-                        )}
+                        ) : null}
+                        {row.registrations ? <WhatsappDialog registrationId={row.registrations.id} fullWidth /> : null}
+                        </div>
                       </Td>
                     </tr>
                   );
