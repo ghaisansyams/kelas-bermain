@@ -156,6 +156,7 @@ export const GALERI_DEFAULTS = {
   cardTitle: "Mencari dokumentasi satu kelas tertentu?",
   cardText: "Setiap halaman kegiatan memuat cerita, linimasa, dan foto dari kelas tersebut.",
   cardButton: "Lihat Kegiatan",
+  driveEmptyNote: "Folder dokumentasi sedang kami siapkan dan akan segera bisa dibuka di sini.",
 };
 
 /** Bonus dan formulir di halaman Affiliate. Empat langkahnya ada di koleksi "Langkah Affiliate". */

@@ -78,7 +78,7 @@ export default async function GaleriPage() {
         </div>
 
         <div className="mt-8 max-w-4xl">
-          <DriveLinkCard drive={drive} />
+          <DriveLinkCard drive={drive} emptyNote={text.driveEmptyNote} />
         </div>
 
         <div className="mt-10 flex flex-col gap-3 rounded-card border border-line bg-canvas-deep/40 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">

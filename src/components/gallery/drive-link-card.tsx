@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/utils/date";
  */
 export function DriveLinkCard({
   drive,
+  emptyNote = "Folder dokumentasi sedang kami siapkan dan akan segera bisa dibuka di sini.",
 }: {
   drive: {
     title: string;
@@ -18,6 +19,8 @@ export function DriveLinkCard({
     contents: readonly string[];
     buttonLabel?: string;
   };
+  /** Pesan untuk pengunjung selama folder belum diisi (CMS: Judul Halaman → Halaman Galeri). */
+  emptyNote?: string;
 }) {
   const configured = drive.url.trim().length > 0;
   const buttonLabel = drive.buttonLabel?.trim() || "Buka Google Drive";
@@ -49,8 +52,8 @@ export function DriveLinkCard({
             ))}
           </ul>
 
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-            {configured ? (
+          {configured ? (
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
                 href={drive.url}
                 target="_blank"
@@ -61,34 +64,18 @@ export function DriveLinkCard({
                 {buttonLabel}
                 <ExternalLink className="size-3.5" aria-hidden />
               </a>
-            ) : (
-              <span
-                aria-disabled="true"
-                className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-pill bg-canvas-deep px-7 text-base font-semibold text-muted sm:w-auto"
-              >
-                <FolderOpen className="size-4" aria-hidden />
-                {buttonLabel}
-              </span>
-            )}
-
-            <p className="text-xs text-muted">
-              Terakhir diperbarui {formatDate(drive.updatedAt)}
-            </p>
-          </div>
+              <p className="text-xs text-muted">
+                Terakhir diperbarui {formatDate(drive.updatedAt)}
+              </p>
+            </div>
+          ) : null}
         </div>
       </div>
 
       {configured ? null : (
-        <p className="flex items-start gap-2.5 border-t border-line bg-sun-soft/60 px-6 py-4 text-xs leading-relaxed text-sun-dark sm:px-8">
-          <Info className="mt-px size-4 shrink-0" aria-hidden />
-          <span>
-            Tautan folder Drive belum diisi. Admin dapat mengisinya lewat variabel
-            lingkungan{" "}
-            <code className="rounded bg-surface px-1.5 py-0.5 font-bold">
-              NEXT_PUBLIC_GALLERY_DRIVE_URL
-            </code>{" "}
-            atau pada berkas <code className="font-bold">src/data/gallery.ts</code>.
-          </span>
+        <p className="flex items-start gap-2.5 border-t border-line bg-sun-soft/60 px-6 py-4 text-sm leading-relaxed text-sun-dark sm:px-8">
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>{emptyNote}</span>
         </p>
       )}
     </div>

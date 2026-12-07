@@ -180,7 +180,8 @@ function ImageField({ name, initial }: { name: string; initial: string }) {
   const [value, setValue] = useState(initial);
 
   return (
-    <span className="flex flex-col gap-2">
+    // Gambar dari laptop bisa diseret langsung ke kolom ini.
+    <ImageDropArea folder="general" onUploaded={(url) => setValue(url)} className="flex flex-col gap-2 rounded-xl">
       <span className="flex items-center gap-2">
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -203,7 +204,7 @@ function ImageField({ name, initial }: { name: string; initial: string }) {
         />
       </span>
       <MediaPicker value={value} onChange={(url) => setValue(url)} folder="general" />
-    </span>
+    </ImageDropArea>
   );
 }
 

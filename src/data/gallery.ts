@@ -6,17 +6,19 @@ import type { GalleryItem } from "@/lib/types";
  * Per the director's note, the gallery page shows this link under the banner
  * instead of a photo grid — the photos themselves live in Drive.
  *
- * Set the real folder URL either here, or without touching code by adding
- * `NEXT_PUBLIC_GALLERY_DRIVE_URL` to the environment. While it is empty the
- * page renders a clearly-marked "belum diatur" state rather than a dead link.
+ * The folder URL can be changed without touching code in the CMS (Website,
+ * Galeri), or by `NEXT_PUBLIC_GALLERY_DRIVE_URL`. If neither is set the page
+ * shows a friendly "segera hadir" note rather than a dead link.
  */
 export const galleryDrive = {
   title: "Folder Dokumentasi Kelas Bermain",
   description:
     "Seluruh foto kegiatan Kelas Bermain kami kumpulkan dalam satu folder Google Drive. Folder ini terbuka untuk umum — orang tua bisa melihat dan mengunduh dokumentasi tanpa perlu masuk akun.",
+  // `||`, bukan `??`: variabel yang ada tetapi kosong (seperti di .env.example)
+  // tidak boleh mematikan tautan bawaan. Admin tetap bisa menggantinya di CMS.
   url:
-    process.env.NEXT_PUBLIC_GALLERY_DRIVE_URL ??
-    "https://drive.google.com/drive/folders/1qtvvERoCf6tqVtHxDtOIxhr6CyQNB8hK?usp=sharing",
+    process.env.NEXT_PUBLIC_GALLERY_DRIVE_URL ||
+    "https://drive.google.com/drive/folders/1mWx2uvI-yCx4_g1V12EKUkSTYQn6ssNM?usp=sharing",
   /** Shown as the last-updated hint under the link. */
   updatedAt: "2026-09-20",
   contents: [

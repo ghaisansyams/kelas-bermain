@@ -166,6 +166,7 @@ export const PAGES_PAGE: PageDef = {
         { key: "eyebrow", label: "Penjelasan Drive: label kecil", type: "text" },
         { key: "title", label: "Penjelasan Drive: judul", type: "text" },
         { key: "description", label: "Penjelasan Drive: deskripsi", type: "textarea" },
+        { key: "driveEmptyNote", label: "Pesan kalau folder Drive belum diisi", type: "textarea", hint: "Tampil ke pengunjung selama tautan folder di Website → Galeri masih kosong." },
         { key: "cardTitle", label: "Kotak ajakan: judul", type: "text" },
         { key: "cardText", label: "Kotak ajakan: deskripsi", type: "textarea" },
         { key: "cardButton", label: "Kotak ajakan: tulisan tombol", type: "text" },

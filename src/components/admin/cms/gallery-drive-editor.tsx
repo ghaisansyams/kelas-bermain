@@ -1,4 +1,5 @@
-import { ExternalLink, FolderOpen } from "lucide-react";
+import Link from "next/link";
+import { ExternalLink, FolderOpen, ImageIcon } from "lucide-react";
 import { saveGalleryDriveAction } from "@/app/admin/cms/website-actions";
 import type { GalleryDriveSettings } from "@/lib/services/gallery-settings";
 
@@ -24,6 +25,13 @@ export function GalleryDriveEditor({ value }: { value: GalleryDriveSettings }) {
           Satu folder dipakai halaman Galeri dan halaman depan. Ganti tautannya di sini, keduanya
           ikut berubah.
         </p>
+        <Link
+          href="/admin/cms?tab=pages"
+          className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-pill bg-canvas-deep/60 px-3 text-xs font-semibold text-ink-soft hover:text-brand"
+        >
+          <ImageIcon className="size-3.5" aria-hidden />
+          Ganti gambar banner dan teks halaman Galeri: Judul Halaman, Halaman Galeri
+        </Link>
       </div>
 
       <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink">
