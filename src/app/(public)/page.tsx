@@ -14,7 +14,9 @@ import { getDraftPageContent } from "@/lib/cms/draft";
 import { presentationClass, presentationStyle, toPresentation } from "@/lib/cms/presentation";
 import { isPreviewRequest } from "@/lib/cms/preview";
 import {
+  ACTIVITIES_EXTRA,
   ACTIVITIES_HEADING,
+  EVENTS_TEASER_EXTRA,
   CTA_DEFAULTS,
   GALLERY_HEADING,
   JOIN_STEPS_HEADING,
@@ -103,7 +105,7 @@ export default async function HomePage() {
         heading={toHeading(s.pillars, PILLARS_HEADING)}
       />
     ),
-    events_teaser: <UpcomingEvents events={events.slice(0, 6)} heading={content.eventsTeaser} />,
+    events_teaser: <UpcomingEvents events={events.slice(0, 6)} heading={content.eventsTeaser} texts={toFields(s.events_teaser, EVENTS_TEASER_EXTRA)} />,
     join_steps: (
       <JoinSteps heading={toHeading(s.join_steps, JOIN_STEPS_HEADING)} steps={toJoinSteps(joinStepItems)} />
     ),
@@ -114,6 +116,7 @@ export default async function HomePage() {
         <ActivityPreview
           activities={activities.slice(0, sectionLimit(s.activities, 3))}
           heading={toHeading(s.activities, ACTIVITIES_HEADING)}
+          texts={toFields(s.activities, ACTIVITIES_EXTRA)}
         />
       ) : null,
     gallery: (

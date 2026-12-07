@@ -8,7 +8,7 @@
 
 import { getCollectionItems, type CollectionItem } from "@/lib/services/cms-website";
 import type { GalleryItem, Testimonial, UpdatePost } from "@/lib/types";
-import { getYoutubeThumbnail } from "@/lib/utils/youtube";
+import { classifyVideo, getYoutubeThumbnail } from "@/lib/utils/youtube";
 
 function text(content: Record<string, unknown>, key: string, fallback = ""): string {
   const value = content[key];
@@ -24,7 +24,12 @@ export async function getCmsTestimonials(): Promise<Testimonial[] | null> {
   if (items.length === 0) return null;
 
   return items.map((item, index) => {
-    const youtubeUrl = text(item.content, "youtubeUrl");
+    // Satu kolom "video": tautan YouTube atau berkas yang diunggah. Kolom lama
+    // "youtubeUrl" tetap dibaca supaya cerita yang sudah ada tidak hilang videonya.
+    const source = text(item.content, "video") || text(item.content, "youtubeUrl");
+    const kind = classifyVideo(source);
+    const youtubeUrl = kind === "youtube" ? source : "";
+    const fileUrl = kind === "file" ? source : "";
     const thumbnail =
       text(item.content, "thumbnailUrl") || (youtubeUrl ? (getYoutubeThumbnail(youtubeUrl) ?? "") : "");
 
@@ -35,9 +40,14 @@ export async function getCmsTestimonials(): Promise<Testimonial[] | null> {
       quote: text(item.content, "quote"),
       avatar: { src: thumbnail, alt: text(item.content, "name") },
       eventTitle: text(item.content, "eventTitle") || undefined,
-      video: youtubeUrl
-        ? { youtubeUrl, thumbnail: thumbnail || undefined }
-        : undefined,
+      video:
+        youtubeUrl || fileUrl
+          ? {
+              youtubeUrl: youtubeUrl || undefined,
+              fileUrl: fileUrl || undefined,
+              thumbnail: thumbnail || undefined,
+            }
+          : undefined,
     } satisfies Testimonial;
   });
 }

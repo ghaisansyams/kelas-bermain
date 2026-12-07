@@ -10,6 +10,7 @@ import { findThemePreset } from "@/lib/cms/theme-presets";
 import { Prisma } from "@prisma/client";
 import { asAdmin } from "@/lib/admin/actor";
 import { db } from "@/lib/db";
+import { classifyVideo } from "@/lib/utils/youtube";
 
 /**
  * Every CMS write goes through here. Authorisation is re-checked server-side
@@ -56,6 +57,11 @@ function collect(formData: FormData, fields: FieldDef[]): Record<string, unknown
 function validate(content: Record<string, unknown>, fields: FieldDef[]): string | null {
   for (const field of fields) {
     const value = content[field.key];
+    if (field.type === "video" && typeof value === "string" && value.trim()) {
+      if (!classifyVideo(value)) {
+        return `"${field.label}" harus tautan YouTube atau video MP4/WEBM yang diunggah.`;
+      }
+    }
     if (field.type === "url" && typeof value === "string" && value.trim()) {
       const ok = value.startsWith("/") || /^https?:\/\//.test(value);
       if (!ok) return `"${field.label}" harus diawali / atau http.`;

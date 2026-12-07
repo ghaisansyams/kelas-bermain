@@ -234,7 +234,10 @@ export interface Speaker {
  * testimonial that hasn't been recorded on video yet still shows fine.
  */
 export interface TestimonialVideo {
-  youtubeUrl: string;
+  /** Tautan YouTube. Salah satu dari `youtubeUrl` atau `fileUrl` terisi. */
+  youtubeUrl?: string;
+  /** Video yang diunggah dari file (MP4 atau WEBM), dilayani dari /uploads. */
+  fileUrl?: string;
   /** Falls back to a YouTube-hosted thumbnail derived from the URL when absent. */
   thumbnail?: string;
   /** e.g. "1:24". Purely a display label, not validated against the video. */

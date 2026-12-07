@@ -3,7 +3,7 @@ import {
   Compass,
   Footprints,
   MessagesSquare,
-  Sparkles,
+  Mountain,
   type LucideIcon,
 } from "lucide-react";
 import { Container } from "@/components/ui/container";
@@ -14,10 +14,16 @@ import type { PillarItem } from "@/lib/services/cms-website";
 
 const icons: Record<Pillar["icon"], LucideIcon> = {
   compass: Compass,
-  sparkles: Sparkles,
+  mountain: Mountain,
   footprints: Footprints,
   message: MessagesSquare,
 };
+
+/**
+ * Nilai lama "sparkles" (ikon bintang berkilau) tidak dipakai lagi karena
+ * tampak seperti ikon AI. Data lama yang masih memakainya tampil sebagai gunung.
+ */
+const LEGACY_ICONS: Record<string, Pillar["icon"]> = { sparkles: "mountain" };
 
 const accents: Record<Pillar["accent"], string> = {
   brand: "bg-brand-soft text-brand",
@@ -53,7 +59,8 @@ export function Pillars({
           {items.map((pillar, index) => {
             // The CMS stores a free-text icon name, so an unknown value
             // falls back rather than rendering nothing.
-            const Icon = icons[pillar.icon as Pillar["icon"]] ?? Sparkles;
+            const iconKey = LEGACY_ICONS[pillar.icon] ?? (pillar.icon as Pillar["icon"]);
+            const Icon = icons[iconKey] ?? Compass;
             const accent = accents[pillar.accent as Pillar["accent"]] ?? accents.brand;
             return (
               <Reveal key={pillar.title} delay={index * 70}>

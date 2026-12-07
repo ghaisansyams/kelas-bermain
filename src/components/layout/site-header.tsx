@@ -7,6 +7,7 @@ import { Menu, Ticket, TicketCheck, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { HEADER_DEFAULTS } from "@/lib/cms/home-defaults";
 import type { NavItem } from "@/lib/services/cms";
 import { cn } from "@/lib/utils/cn";
 
@@ -18,10 +19,13 @@ function isActive(pathname: string, href: string): boolean {
 export function SiteHeader({
   navItems,
   identity,
+  labels = HEADER_DEFAULTS,
 }: {
   navItems: NavItem[];
   /** Name and logo from the CMS; absent means the built-in mark is used. */
   identity?: { name: string; logoUrl: string };
+  /** Tulisan dan tujuan dua tombol di header (CMS: Website → Tombol Header). */
+  labels?: typeof HEADER_DEFAULTS;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -126,8 +130,8 @@ export function SiteHeader({
 
         <div className="flex items-center gap-2">
           <Link
-            href="/cek-tiket"
-            aria-label="Cek Tiket"
+            href={labels.ticketHref}
+            aria-label={labels.ticketLabel}
             className={buttonStyles({
               variant: "secondary",
               size: "sm",
@@ -135,17 +139,17 @@ export function SiteHeader({
             })}
           >
             <TicketCheck className="size-4" aria-hidden />
-            <span className="hidden lg:inline">Cek Tiket</span>
+            <span className="hidden lg:inline">{labels.ticketLabel}</span>
           </Link>
           <Link
-            href="/event"
+            href={labels.ctaHref}
             className={buttonStyles({
               size: "sm",
               className: "hidden whitespace-nowrap md:inline-flex",
             })}
           >
             <Ticket className="size-4" aria-hidden />
-            Daftar Kelas
+            {labels.ctaLabel}
           </Link>
 
           <button
@@ -218,16 +222,16 @@ export function SiteHeader({
             </ul>
           </nav>
           <div className="mt-2 flex flex-col gap-2">
-            <Link href="/event" className={buttonStyles({ size: "lg", className: "w-full" })}>
+            <Link href={labels.ctaHref} className={buttonStyles({ size: "lg", className: "w-full" })}>
               <Ticket className="size-4" aria-hidden />
-              Daftar Kelas
+              {labels.ctaLabel}
             </Link>
             <Link
-              href="/cek-tiket"
+              href={labels.ticketHref}
               className={buttonStyles({ variant: "secondary", size: "lg", className: "w-full" })}
             >
               <TicketCheck className="size-4" aria-hidden />
-              Cek Tiket
+              {labels.ticketLabel}
             </Link>
           </div>
         </Container>

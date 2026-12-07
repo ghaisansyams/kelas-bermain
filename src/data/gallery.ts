@@ -34,7 +34,7 @@ export const galleryFeatured = {
   height: 1100,
   title: "Keseruan Kelas Bermain dalam gambar",
   caption:
-    "Lebih dari 20 kegiatan sepanjang 2026, dari kelas memasak sampai kunjungan ke hangar pesawat.",
+    "Dokumentasi dari kelas memasak sampai kunjungan ke hangar pesawat.",
 };
 
 /**

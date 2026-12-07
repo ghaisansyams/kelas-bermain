@@ -115,6 +115,11 @@ export const GUIDE: GuideChapter[] = [
         body: "Di panel Struktur Halaman, seret bagian ke atas atau bawah — atau pakai tombol panah kalau lebih nyaman. Tekan Simpan Urutan setelahnya. Menyeret hanya mengubah urutan tampilan, tidak menyentuh isinya.",
       },
       {
+        title: "Menambah cerita orang tua (video)",
+        body: "CMS Website → Halaman Depan → Cerita Ayah & Bunda → Tambah cerita. Isi nama, keterangan, dan kutipan (deskripsi). Videonya bisa dari tautan YouTube (tempel di kolom Video), atau dari file: tekan Unggah video dari file atau seret videonya ke kotak yang tersedia. Format MP4 atau WEBM, maksimal 50 MB; video dari iPhone (MOV) perlu diubah ke MP4 dulu, dan video yang lebih besar sebaiknya diunggah ke YouTube. Cerita tanpa video tampil dengan tulisan Segera hadir. Setelah ada cerita pertama, kartu contoh hilang. Jangan lupa tekan Publikasikan.",
+        href: "/admin/cms?tab=home",
+      },
+      {
         title: "Mengganti galeri foto",
         body: "Galeri memakai satu folder Google Drive. Buka CMS Website → Halaman Depan → bagian Galeri Foto, lalu tempel tautan folder barunya. Pastikan folder disetel Siapa saja yang memiliki link.",
       },

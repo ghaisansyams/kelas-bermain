@@ -13,15 +13,22 @@ import { cn } from "@/lib/utils/cn";
  * created once the modal opens (never on page load) and is unmounted on
  * close, so the video actually stops rather than playing on in the
  * background — that's `open ? <iframe/> : null`, not a hidden/paused one.
+ *
+ * Video yang diunggah dari file (`fileUrl`) diputar dengan cara yang sama,
+ * memakai <video> bawaan browser: dibuat saat dibuka, dibuang saat ditutup.
  */
 export function YoutubeModal({
   youtubeUrl,
+  fileUrl,
   title,
   triggerLabel,
   triggerClassName,
   children,
 }: {
-  youtubeUrl: string;
+  /** Tautan YouTube. Kosong kalau videonya berkas (`fileUrl`). */
+  youtubeUrl?: string;
+  /** Video yang diunggah (MP4 atau WEBM), dilayani dari /uploads. */
+  fileUrl?: string;
   /** Accessible name for the video, used as both the iframe title and the dialog label. */
   title: string;
   triggerLabel: string;
@@ -31,7 +38,7 @@ export function YoutubeModal({
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const embedUrl = getYoutubeEmbedUrl(youtubeUrl);
+  const embedUrl = youtubeUrl ? getYoutubeEmbedUrl(youtubeUrl) : null;
 
   const close = useCallback(() => {
     setOpen(false);
@@ -54,7 +61,7 @@ export function YoutubeModal({
     };
   }, [open, close]);
 
-  if (!embedUrl) return null;
+  if (!embedUrl && !fileUrl) return null;
 
   return (
     <>
@@ -95,14 +102,26 @@ export function YoutubeModal({
                 >
                   <X className="size-5" aria-hidden />
                 </button>
-                <div className="aspect-video">
-                  <iframe
-                    src={embedUrl}
-                    title={title}
-                    className="h-full w-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
+                <div className="aspect-video bg-ink">
+                  {fileUrl ? (
+                    <video
+                      src={fileUrl}
+                      title={title}
+                      className="h-full w-full"
+                      controls
+                      autoPlay
+                      playsInline
+                      preload="metadata"
+                    />
+                  ) : (
+                    <iframe
+                      src={embedUrl ?? undefined}
+                      title={title}
+                      className="h-full w-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  )}
                 </div>
               </div>
             </div>,

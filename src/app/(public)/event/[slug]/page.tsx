@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { AboutEvent } from "@/components/event/about-event";
 import { CheckList, EventAgenda, SectionBlock } from "@/components/event/event-detail-sections";
+import { EVENT_DETAIL_DEFAULTS } from "@/lib/cms/home-defaults";
+import { getPageContent, toFields } from "@/lib/services/cms-website";
 import { EventTimeline } from "@/components/event/event-timeline";
 import {
   MobileRegistrationBar,
@@ -74,7 +76,8 @@ export default async function EventDetailPage({
   const event = await getEventBySlug(slug);
   if (!event) notFound();
 
-  const timeline = await getEventTimeline(slug, 6);
+  const [timeline, pages] = await Promise.all([getEventTimeline(slug, 6), getPageContent("pages")]);
+  const titles = toFields(pages.sections.event_detail, EVENT_DETAIL_DEFAULTS);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -205,7 +208,7 @@ export default async function EventDetailPage({
 
             <div className="mt-10 space-y-8">
               <section>
-                <h2 className="text-xl font-extrabold text-ink sm:text-2xl">Tentang Event</h2>
+                <h2 className="text-xl font-extrabold text-ink sm:text-2xl">{titles.aboutTitle}</h2>
                 <div className="mt-4">
                   <AboutEvent event={event} />
                 </div>
@@ -214,22 +217,22 @@ export default async function EventDetailPage({
               {/* Urutan: Kegiatan, Benefits, Ketentuan Peserta, Rundown. Tiga yang pertama
                   memakai tampilan kotak centang yang sama. */}
               {event.registration.notes && event.registration.notes.length > 0 ? (
-                <SectionBlock id="kegiatan" title="Kegiatan">
+                <SectionBlock id="kegiatan" title={titles.activitiesTitle}>
                   <CheckList items={event.registration.notes} />
                 </SectionBlock>
               ) : null}
 
               {event.facilities.length > 0 ? (
-                <SectionBlock id="benefits" title="Benefits">
+                <SectionBlock id="benefits" title={titles.benefitsTitle}>
                   <CheckList items={event.facilities} />
                 </SectionBlock>
               ) : null}
 
-              <SectionBlock id="ketentuan" title="Ketentuan Peserta">
+              <SectionBlock id="ketentuan" title={titles.rulesTitle}>
                 <CheckList items={event.requirements} variant="box" />
               </SectionBlock>
 
-              <SectionBlock id="agenda" title="Rundown">
+              <SectionBlock id="agenda" title={titles.agendaTitle}>
                 <EventAgenda items={event.agenda} />
               </SectionBlock>
 
@@ -274,7 +277,7 @@ export default async function EventDetailPage({
 
         {timeline.length > 0 ? (
           <section className="mt-16 border-t border-line pt-12">
-            <h2 className="text-xl font-extrabold text-ink sm:text-2xl">Event lainnya</h2>
+            <h2 className="text-xl font-extrabold text-ink sm:text-2xl">{titles.relatedTitle}</h2>
             <div className="mt-6 max-w-2xl">
               <EventTimeline events={timeline} />
             </div>

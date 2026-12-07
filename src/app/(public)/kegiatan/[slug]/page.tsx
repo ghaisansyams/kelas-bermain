@@ -21,6 +21,8 @@ import {
   getGalleryByIds,
   getRelatedActivities,
 } from "@/lib/services/content";
+import { KEGIATAN_DETAIL_DEFAULTS } from "@/lib/cms/home-defaults";
+import { getPageContent, toFields } from "@/lib/services/cms-website";
 import { formatDateRange } from "@/lib/utils/date";
 
 export async function generateStaticParams() {
@@ -68,10 +70,12 @@ export default async function ActivityDetailPage({
   const activity = await getActivityBySlug(slug);
   if (!activity) notFound();
 
-  const [photos, related] = await Promise.all([
+  const [photos, related, pages] = await Promise.all([
     getGalleryByIds(activity.galleryIds),
     getRelatedActivities(slug, 3),
+    getPageContent("pages"),
   ]);
+  const titles = toFields(pages.sections.kegiatan_detail, KEGIATAN_DETAIL_DEFAULTS);
 
   return (
     <div>
@@ -131,7 +135,7 @@ export default async function ActivityDetailPage({
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-8">
             <section>
-              <h2 className="text-xl font-extrabold text-ink sm:text-2xl">Tentang Kegiatan</h2>
+              <h2 className="text-xl font-extrabold text-ink sm:text-2xl">{titles.aboutTitle}</h2>
               <div className="mt-4 space-y-4">
                 {activity.description.map((paragraph, index) => (
                   <p
@@ -145,7 +149,7 @@ export default async function ActivityDetailPage({
             </section>
 
             <div className="mt-10 space-y-8">
-              <SectionBlock id="linimasa" title="Linimasa Kegiatan">
+              <SectionBlock id="linimasa" title={titles.timelineTitle}>
                 <EventAgenda items={activity.timeline} />
               </SectionBlock>
             </div>
@@ -154,7 +158,7 @@ export default async function ActivityDetailPage({
           <aside className="lg:col-span-4">
             <div className="rounded-card border border-line bg-canvas-deep/40 p-5 lg:sticky lg:top-24">
               <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-muted">
-                Sorotan
+                {titles.highlightsTitle}
               </h2>
               <dl className="mt-4 space-y-4">
                 {activity.highlights.map((highlight) => (
@@ -172,7 +176,7 @@ export default async function ActivityDetailPage({
         </div>
 
         <section id="galeri" className="mt-14 border-t border-line pt-12">
-          <h2 className="text-xl font-extrabold text-ink sm:text-2xl">Galeri Kegiatan</h2>
+          <h2 className="text-xl font-extrabold text-ink sm:text-2xl">{titles.galleryTitle}</h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
             {photos.length > 0
               ? "Klik foto untuk melihat versi besar beserta keterangannya."
@@ -192,7 +196,7 @@ export default async function ActivityDetailPage({
 
         {related.length > 0 ? (
           <section className="mt-16 border-t border-line pt-12">
-            <h2 className="text-xl font-extrabold text-ink sm:text-2xl">Kegiatan lainnya</h2>
+            <h2 className="text-xl font-extrabold text-ink sm:text-2xl">{titles.relatedTitle}</h2>
             <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((item, index) => (
                 <Reveal key={item.id} delay={index * 70} className="h-full">

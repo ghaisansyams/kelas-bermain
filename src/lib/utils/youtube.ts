@@ -21,3 +21,19 @@ export function getYoutubeThumbnail(url: string): string | null {
   const id = extractYoutubeId(url);
   return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
 }
+
+/** Video yang diunggah dari file: hanya yang dilayani dari /uploads dan berformat MP4 atau WEBM. */
+export function isVideoFileUrl(url: string): boolean {
+  return /^\/uploads\/[^?#\s]+\.(mp4|webm)$/i.test(url.trim());
+}
+
+/**
+ * Jenis sumber video yang disimpan di satu kolom CMS: tautan YouTube, berkas
+ * yang diunggah, atau bukan keduanya (null).
+ */
+export function classifyVideo(value: string): "youtube" | "file" | null {
+  const url = value.trim();
+  if (!url) return null;
+  if (isVideoFileUrl(url)) return "file";
+  return extractYoutubeId(url) ? "youtube" : null;
+}

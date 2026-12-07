@@ -7,6 +7,8 @@ import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/section-heading";
 import { siteConfig } from "@/data/site";
+import { GALERI_DEFAULTS } from "@/lib/cms/home-defaults";
+import { getPageContent, toFields } from "@/lib/services/cms-website";
 import { getGalleryDrive, getGalleryFeatured } from "@/lib/services/content";
 
 export const metadata: Metadata = {
@@ -24,7 +26,13 @@ export const metadata: Metadata = {
 };
 
 export default async function GaleriPage() {
-  const [featured, drive] = await Promise.all([getGalleryFeatured(), getGalleryDrive()]);
+  const [featured, drive, pages] = await Promise.all([
+    getGalleryFeatured(),
+    getGalleryDrive(),
+    getPageContent("pages"),
+  ]);
+  // Semua teks di halaman ini bisa diubah di CMS (Judul Halaman → Halaman Galeri).
+  const text = toFields(pages.sections.galeri, GALERI_DEFAULTS);
 
   return (
     <>
@@ -33,8 +41,8 @@ export default async function GaleriPage() {
         <Container>
           <div className="relative overflow-hidden rounded-[1.5rem] bg-canvas-deep sm:rounded-[2rem]">
             <Image
-              src={featured.src}
-              alt={featured.alt}
+              src={text.bannerImage || featured.src}
+              alt={text.bannerAlt || featured.alt}
               width={featured.width}
               height={featured.height}
               priority
@@ -48,13 +56,13 @@ export default async function GaleriPage() {
             <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-10">
               <span className="inline-flex items-center gap-2 rounded-pill bg-white/15 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-white backdrop-blur-sm">
                 <Camera className="size-3.5" aria-hidden />
-                Galeri
+                {text.bannerLabel}
               </span>
               <h1 className="mt-4 max-w-2xl text-[1.75rem] leading-tight font-extrabold text-white sm:text-4xl lg:text-5xl">
-                {featured.title}
+                {text.bannerTitle}
               </h1>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">
-                {featured.caption}
+                {text.bannerCaption}
               </p>
             </div>
           </div>
@@ -64,14 +72,9 @@ export default async function GaleriPage() {
       {/* Below the banner: the Drive link, not a photo grid. */}
       <Container className="py-10 sm:py-14">
         <div className="max-w-3xl">
-          <Eyebrow>Dokumentasi</Eyebrow>
-          <h2 className="mt-3 text-[1.5rem] font-extrabold text-ink sm:text-3xl">
-            Semua foto ada di Google Drive
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">
-            Agar Ayah dan Bunda mudah mengunduhnya, dokumentasi lengkap setiap kelas kami
-            simpan di satu folder Google Drive yang terbuka untuk umum.
-          </p>
+          <Eyebrow>{text.eyebrow}</Eyebrow>
+          <h2 className="mt-3 text-[1.5rem] font-extrabold text-ink sm:text-3xl">{text.title}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">{text.description}</p>
         </div>
 
         <div className="mt-8 max-w-4xl">
@@ -80,13 +83,8 @@ export default async function GaleriPage() {
 
         <div className="mt-10 flex flex-col gap-3 rounded-card border border-line bg-canvas-deep/40 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
           <div className="min-w-0">
-            <p className="text-base font-extrabold text-ink">
-              Mencari dokumentasi satu kelas tertentu?
-            </p>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">
-              Setiap halaman kegiatan memuat cerita, linimasa, dan foto dari kelas
-              tersebut.
-            </p>
+            <p className="text-base font-extrabold text-ink">{text.cardTitle}</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">{text.cardText}</p>
           </div>
           <Link
             href="/kegiatan"
@@ -95,7 +93,7 @@ export default async function GaleriPage() {
               className: "w-full shrink-0 sm:w-auto",
             })}
           >
-            Lihat Kegiatan
+            {text.cardButton}
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>

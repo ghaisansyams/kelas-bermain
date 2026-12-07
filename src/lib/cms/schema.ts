@@ -20,6 +20,7 @@ export type FieldType =
   | "boolean"
   | "select"
   | "richtext"
+  | "video"
   | "icon";
 
 export interface FieldDef {
@@ -84,7 +85,7 @@ const ACCENTS = [
 
 const PILLAR_ICONS = [
   { value: "compass", label: "Kompas" },
-  { value: "sparkles", label: "Kilau" },
+  { value: "mountain", label: "Gunung" },
   { value: "footprints", label: "Jejak kaki" },
   { value: "message", label: "Percakapan" },
 ];
@@ -93,6 +94,15 @@ const PILLAR_ICONS = [
 /* Pages                                                               */
 /* ------------------------------------------------------------------ */
 
+/** Teks untuk tampilan kosong sebuah halaman daftar. */
+function emptyFields(group: string, withButton: boolean): FieldDef[] {
+  return [
+    { key: "emptyTitle", label: `${group}: judul`, type: "text" },
+    { key: "emptyDescription", label: `${group}: deskripsi`, type: "textarea" },
+    ...(withButton ? [{ key: "emptyButton", label: `${group}: tulisan tombol`, type: "text" } as FieldDef] : []),
+  ];
+}
+
 /** Judul bagian atas halaman-halaman lain di website. */
 export const PAGES_PAGE: PageDef = {
   key: "pages",
@@ -100,11 +110,81 @@ export const PAGES_PAGE: PageDef = {
   description: "Label, judul, dan kalimat pembuka di bagian atas halaman Event, Kegiatan, Update, dan lainnya.",
   previewPath: "/event",
   sections: [
-    { key: "event", label: "Halaman Event", description: "Kalimat tentang jumlah kelas yang membuka pendaftaran ditambahkan otomatis di belakang deskripsi.", fields: headingFields },
-    { key: "kegiatan", label: "Halaman Kegiatan", description: "Jumlah anak dan kegiatan ditambahkan otomatis di belakang deskripsi.", fields: headingFields },
-    { key: "update", label: "Halaman Update", description: "Bagian atas halaman Update.", fields: headingFields },
+    {
+      key: "event",
+      label: "Halaman Event",
+      description: "Kalimat tentang jumlah kelas yang membuka pendaftaran ditambahkan otomatis di belakang deskripsi.",
+      fields: [...headingFields, ...emptyFields("Tampilan kalau belum ada event", true)],
+    },
+    {
+      key: "kegiatan",
+      label: "Halaman Kegiatan",
+      description: "Jumlah anak dan kegiatan ditambahkan otomatis di belakang deskripsi.",
+      fields: [...headingFields, ...emptyFields("Tampilan kalau belum ada kegiatan", true)],
+    },
+    {
+      key: "event_detail",
+      label: "Halaman Detail Event",
+      description: "Judul bagian di halaman tiap event. Isinya (kegiatan, benefits, ketentuan, rundown) diisi per event di menu Event.",
+      fields: [
+        { key: "aboutTitle", label: "Judul: Tentang Event", type: "text" },
+        { key: "activitiesTitle", label: "Judul: Kegiatan", type: "text" },
+        { key: "benefitsTitle", label: "Judul: Benefits", type: "text" },
+        { key: "rulesTitle", label: "Judul: Ketentuan Peserta", type: "text" },
+        { key: "agendaTitle", label: "Judul: Rundown", type: "text" },
+        { key: "relatedTitle", label: "Judul: Event lainnya", type: "text" },
+      ],
+    },
+    {
+      key: "kegiatan_detail",
+      label: "Halaman Detail Kegiatan",
+      description: "Judul bagian di halaman tiap kegiatan. Isinya diisi per kegiatan di menu Kegiatan.",
+      fields: [
+        { key: "aboutTitle", label: "Judul: Tentang Kegiatan", type: "text" },
+        { key: "timelineTitle", label: "Judul: Linimasa", type: "text" },
+        { key: "highlightsTitle", label: "Judul: Sorotan", type: "text" },
+        { key: "galleryTitle", label: "Judul: Galeri", type: "text" },
+        { key: "relatedTitle", label: "Judul: Kegiatan lainnya", type: "text" },
+      ],
+    },
+    {
+      key: "update",
+      label: "Halaman Update",
+      description: "Bagian atas halaman Update.",
+      fields: [...headingFields, ...emptyFields("Tampilan kalau belum ada update", false)],
+    },
+    {
+      key: "galeri",
+      label: "Halaman Galeri",
+      description: "Banner di bagian atas, penjelasan folder Google Drive, dan kotak ajakan ke halaman Kegiatan. Tautan folder Drive diatur di tab Website → Galeri.",
+      fields: [
+        { key: "bannerLabel", label: "Banner: label kecil", type: "text" },
+        { key: "bannerTitle", label: "Banner: judul", type: "text" },
+        { key: "bannerCaption", label: "Banner: keterangan", type: "textarea" },
+        { key: "bannerImage", label: "Banner: gambar", type: "image", hint: "Kosongkan untuk memakai gambar bawaan." },
+        { key: "bannerAlt", label: "Banner: teks alternatif gambar", type: "text" },
+        { key: "eyebrow", label: "Penjelasan Drive: label kecil", type: "text" },
+        { key: "title", label: "Penjelasan Drive: judul", type: "text" },
+        { key: "description", label: "Penjelasan Drive: deskripsi", type: "textarea" },
+        { key: "cardTitle", label: "Kotak ajakan: judul", type: "text" },
+        { key: "cardText", label: "Kotak ajakan: deskripsi", type: "textarea" },
+        { key: "cardButton", label: "Kotak ajakan: tulisan tombol", type: "text" },
+      ],
+    },
     { key: "sertifikat", label: "Halaman Sertifikat", description: "Bagian atas halaman unduh sertifikat.", fields: headingFields },
-    { key: "affiliate", label: "Halaman Affiliate", description: "Bagian atas halaman affiliate.", fields: headingFields },
+    {
+      key: "affiliate",
+      label: "Halaman Affiliate",
+      description: "Bagian atas halaman affiliate, kotak bonus, dan judul formulir. Empat langkahnya diatur di bawah.",
+      collection: "affiliate_steps",
+      fields: [
+        ...headingFields,
+        { key: "bonusTitle", label: "Kotak bonus: judul", type: "text" },
+        { key: "bonusText", label: "Kotak bonus: deskripsi", type: "textarea" },
+        { key: "formTitle", label: "Formulir: judul", type: "text" },
+        { key: "formNote", label: "Formulir: catatan di bawah judul", type: "textarea" },
+      ],
+    },
     { key: "cek_tiket", label: "Halaman Cek Tiket", description: "Bagian atas halaman cek status pendaftaran. Label kecil tampil di lencana.", fields: headingFields },
   ],
 };
@@ -164,6 +244,9 @@ export const HOME_PAGE: PageDef = {
       dataDriven: true,
       fields: [
         ...headingFields,
+        { key: "buttonLabel", label: "Tombol Semua Event: tulisan", type: "text" },
+        { key: "emptyTitle", label: "Kalau belum ada event: judul", type: "text" },
+        { key: "emptyDescription", label: "Kalau belum ada event: deskripsi", type: "textarea" },
         { key: "limit", label: "Jumlah kelas yang ditampilkan", type: "number" },
         {
           key: "sort",
@@ -197,6 +280,7 @@ export const HOME_PAGE: PageDef = {
       dataDriven: true,
       fields: [
         ...headingFields,
+        { key: "buttonLabel", label: "Tombol Semua Kegiatan: tulisan", type: "text" },
         { key: "limit", label: "Jumlah yang ditampilkan", type: "number" },
       ],
     },
@@ -273,17 +357,47 @@ export const GLOBAL_PAGE: PageDef = {
     {
       key: "footer",
       label: "Footer",
-      description: "Bagian paling bawah di semua halaman.",
+      description: "Bagian paling bawah di semua halaman. Daftar tautan Jelajahi diatur di bawah.",
+      collection: "footer_links",
       fields: [
         { key: "description", label: "Deskripsi", type: "textarea" },
+        { key: "exploreTitle", label: "Judul kolom tautan", type: "text" },
         { key: "contactTitle", label: "Judul kolom kontak", type: "text" },
+        { key: "areaLabel", label: "Area kegiatan: label", type: "text" },
+        { key: "serviceArea", label: "Area kegiatan: isi", type: "text" },
+        { key: "locationNote", label: "Catatan lokasi", type: "text" },
+        { key: "officeHours", label: "Jam layanan", type: "text" },
+        { key: "dmNote", label: "Kalimat tentang Instagram", type: "text", hint: "Diikuti nama akun Instagram dari Identitas Website." },
         { key: "copyright", label: "Tulisan hak cipta", type: "text" },
+        { key: "credit", label: "Tulisan di kanan bawah", type: "text" },
         {
           key: "showWhatsapp",
           label: "Tampilkan nomor WhatsApp",
           type: "boolean",
           hint: "Matikan bila nomor tidak boleh tampil publik.",
         },
+      ],
+    },
+    {
+      key: "header",
+      label: "Tombol Header",
+      description: "Dua tombol di kanan atas (dan di menu HP): tulisan dan tujuannya.",
+      fields: [
+        { key: "ctaLabel", label: "Tombol utama: tulisan", type: "text" },
+        { key: "ctaHref", label: "Tombol utama: tujuan", type: "url" },
+        { key: "ticketLabel", label: "Tombol kedua: tulisan", type: "text" },
+        { key: "ticketHref", label: "Tombol kedua: tujuan", type: "url" },
+      ],
+    },
+    {
+      key: "errors",
+      label: "Halaman Tidak Ditemukan",
+      description: "Tulisan di halaman 404, saat alamat yang dibuka tidak ada.",
+      fields: [
+        { key: "title", label: "Judul", type: "text" },
+        { key: "description", label: "Deskripsi", type: "textarea" },
+        { key: "homeLabel", label: "Tombol pertama: tulisan", type: "text" },
+        { key: "eventLabel", label: "Tombol kedua: tulisan", type: "text" },
       ],
     },
     {
@@ -358,6 +472,26 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
   },
   {
+    key: "footer_links",
+    label: "Tautan Footer",
+    description: "Daftar tautan di kolom Jelajahi pada footer.",
+    itemNoun: "tautan",
+    fields: [
+      { key: "label", label: "Tulisan", type: "text" },
+      { key: "href", label: "Tujuan", type: "url", placeholder: "/event" },
+    ],
+  },
+  {
+    key: "affiliate_steps",
+    label: "Langkah Affiliate",
+    description: "Langkah-langkah yang tampil berurutan di halaman Affiliate.",
+    itemNoun: "langkah",
+    fields: [
+      { key: "title", label: "Nama langkah", type: "text" },
+      { key: "description", label: "Penjelasan", type: "textarea" },
+    ],
+  },
+  {
     key: "testimonials",
     label: "Cerita Ayah & Bunda",
     description: "Cerita orang tua dalam bentuk video.",
@@ -365,9 +499,14 @@ export const COLLECTIONS: CollectionDef[] = [
     fields: [
       { key: "name", label: "Nama", type: "text" },
       { key: "role", label: "Keterangan", type: "text", placeholder: "Bunda dari Alya, 6 tahun" },
-      { key: "quote", label: "Kutipan", type: "textarea" },
-      { key: "youtubeUrl", label: "Tautan YouTube", type: "url" },
-      { key: "thumbnailUrl", label: "Gambar sampul", type: "image" },
+      { key: "quote", label: "Kutipan (deskripsi)", type: "textarea" },
+      {
+        key: "video",
+        label: "Video",
+        type: "video",
+        hint: "Tempel tautan YouTube, atau unggah video dari file (MP4 atau WEBM, maksimal 50 MB). Boleh dikosongkan: kartu tampil dengan tulisan Segera hadir.",
+      },
+      { key: "thumbnailUrl", label: "Gambar sampul", type: "image", hint: "Opsional. Kalau kosong, dipakai gambar dari YouTube atau bingkai pertama video." },
       { key: "eventTitle", label: "Kelas yang diikuti", type: "text" },
     ],
   },

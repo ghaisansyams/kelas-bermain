@@ -109,3 +109,129 @@ export const PAGE_HEADINGS: Record<string, HeadingDefaults> = {
       "Masukkan nomor pendaftaran dan kontak yang kamu pakai saat mendaftar untuk melihat apakah pembayarannya sudah berhasil atau masih menunggu.",
   },
 };
+
+/* ------------------------------------------------------------------ */
+/* Teks lain yang dulu tertulis di kode, kini bisa diedit di CMS       */
+/* ------------------------------------------------------------------ */
+
+/** Dua tombol di header (CMS: Website → Tombol Header). */
+export const HEADER_DEFAULTS = {
+  ctaLabel: "Daftar Kelas",
+  ctaHref: "/event",
+  ticketLabel: "Cek Tiket",
+  ticketHref: "/cek-tiket",
+};
+
+/** Teks di footer selain deskripsi, kontak, dan hak cipta (CMS: Website → Footer). */
+export const FOOTER_DEFAULTS = {
+  exploreTitle: "Jelajahi",
+  areaLabel: "Area kegiatan",
+  serviceArea: "Jabodetabek",
+  locationNote: "Lokasi berpindah mengikuti jadwal tiap kelas.",
+  officeHours: "Senin – Jumat, 09.00 – 17.00 WIB",
+  dmNote: "Pertanyaan paling cepat dijawab lewat direct message Instagram",
+  credit: "Dibangun untuk komunitas belajar di Indonesia.",
+};
+
+/** Halaman 404 (CMS: Website → Halaman Tidak Ditemukan). */
+export const NOT_FOUND_DEFAULTS = {
+  title: "Halaman ini tidak ditemukan",
+  description:
+    "Tautannya mungkin salah ketik, atau halaman yang kamu cari sudah dipindahkan. Coba mulai lagi dari salah satu halaman berikut.",
+  homeLabel: "Kembali ke Beranda",
+  eventLabel: "Lihat Event",
+};
+
+/** Halaman Galeri: banner dan dua blok teks di bawahnya (CMS: Judul Halaman → Halaman Galeri). */
+export const GALERI_DEFAULTS = {
+  eyebrow: "Dokumentasi",
+  title: "Semua foto ada di Google Drive",
+  description:
+    "Agar Ayah dan Bunda mudah mengunduhnya, dokumentasi lengkap setiap kelas kami simpan di satu folder Google Drive yang terbuka untuk umum.",
+  bannerLabel: "Galeri",
+  bannerTitle: "Keseruan Kelas Bermain dalam gambar",
+  bannerCaption: "Dokumentasi dari kelas memasak sampai kunjungan ke hangar pesawat.",
+  bannerAlt: "Anak-anak duduk bersama mengangkat tangan saat mengikuti kegiatan Kelas Bermain",
+  bannerImage: "",
+  cardTitle: "Mencari dokumentasi satu kelas tertentu?",
+  cardText: "Setiap halaman kegiatan memuat cerita, linimasa, dan foto dari kelas tersebut.",
+  cardButton: "Lihat Kegiatan",
+};
+
+/** Bonus dan formulir di halaman Affiliate. Empat langkahnya ada di koleksi "Langkah Affiliate". */
+export const AFFILIATE_DEFAULTS = {
+  bonusTitle: "Bonus Affiliator",
+  bonusText: "Ikut kegiatan Kelas Bermain sendiri? Affiliator aktif mendapat potongan harga khusus.",
+  formTitle: "Form Pendaftaran Affiliator",
+  formNote: "Data rekening dipakai khusus untuk pencairan komisi dan hanya bisa dilihat tim internal.",
+};
+
+/** Tampilan kosong di halaman daftar, saat belum ada isinya. */
+export const EMPTY_STATE_DEFAULTS = {
+  event: {
+    emptyTitle: "Segera hadir",
+    emptyDescription: "Jadwal kelas berikutnya sedang kami siapkan. Ikuti kabar terbarunya di halaman Update.",
+    emptyButton: "Lihat Update",
+  },
+  kegiatan: {
+    emptyTitle: "Kegiatan segera hadir",
+    emptyDescription:
+      "Dokumentasi kegiatan kami sedang disiapkan. Sementara itu, lihat jadwal kelas yang bisa kamu ikuti.",
+    emptyButton: "Lihat Event",
+  },
+  update: {
+    emptyTitle: "Belum ada update",
+    emptyDescription: "Postingan Instagram terbaru akan muncul di sini setelah sinkronisasi berikutnya.",
+  },
+};
+
+/** Empat langkah di halaman Affiliate. Judul langkah ketiga memuat nominal komisi. */
+export const AFFILIATE_STEP_DEFAULTS = (commission: string): { title: string; description: string }[] => [
+  {
+    title: "Daftar Affiliator",
+    description: "Isi data pendaftaran di bawah. Kode affiliate pribadimu diterbitkan setelah tim kami verifikasi.",
+  },
+  {
+    title: "Gabung Grup & Share",
+    description: "Tim menyiapkan flyer, caption, dan info kegiatan. Share ke keluarga, teman, atau media sosialmu.",
+  },
+  {
+    title: `Komisi ${commission}/Peserta`,
+    description: "Setiap peserta yang daftar dan membayar memakai kodemu, kamu mendapat komisi.",
+  },
+  {
+    title: "Cair H-1",
+    description: "Komisi ditransfer ke rekening yang kamu daftarkan, sehari sebelum kegiatan berlangsung.",
+  },
+];
+
+/** Judul bagian di halaman detail event (CMS: Judul Halaman → Halaman Detail Event). */
+export const EVENT_DETAIL_DEFAULTS = {
+  aboutTitle: "Tentang Event",
+  activitiesTitle: "Kegiatan",
+  benefitsTitle: "Benefits",
+  rulesTitle: "Ketentuan Peserta",
+  agendaTitle: "Rundown",
+  relatedTitle: "Event lainnya",
+};
+
+/** Judul bagian di halaman detail kegiatan (CMS: Judul Halaman → Halaman Detail Kegiatan). */
+export const KEGIATAN_DETAIL_DEFAULTS = {
+  aboutTitle: "Tentang Kegiatan",
+  timelineTitle: "Linimasa Kegiatan",
+  highlightsTitle: "Sorotan",
+  galleryTitle: "Galeri Kegiatan",
+  relatedTitle: "Kegiatan lainnya",
+};
+
+/** Tombol dan tampilan kosong pada dua bagian beranda (CMS: Halaman Depan). */
+export const EVENTS_TEASER_EXTRA = {
+  buttonLabel: "Semua Event",
+  emptyTitle: "Segera hadir",
+  emptyDescription:
+    "Jadwal kelas berikutnya sedang kami siapkan. Ikuti Instagram kami agar tidak ketinggalan pengumuman.",
+};
+
+export const ACTIVITIES_EXTRA = {
+  buttonLabel: "Semua Kegiatan",
+};

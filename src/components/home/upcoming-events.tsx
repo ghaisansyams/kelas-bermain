@@ -8,15 +8,19 @@ import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { EVENTS_TEASER_EXTRA } from "@/lib/cms/home-defaults";
 import type { SectionHeadingContent } from "@/lib/services/cms";
 import type { EventView } from "@/lib/types";
 
 export function UpcomingEvents({
   events,
   heading,
+  texts = EVENTS_TEASER_EXTRA,
 }: {
   events: EventView[];
   heading: SectionHeadingContent;
+  /** Tombol dan teks kosong dari CMS (Halaman Depan → Jadwal Kegiatan). */
+  texts?: typeof EVENTS_TEASER_EXTRA;
 }) {
   return (
     <section className="relative isolate overflow-hidden bg-canvas-deep/50 py-20 sm:py-24" id="event-terdekat">
@@ -35,7 +39,7 @@ export function UpcomingEvents({
               href="/event"
               className={buttonStyles({ variant: "secondary", className: "hidden sm:inline-flex" })}
             >
-              Semua Event
+              {texts.buttonLabel}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           }
@@ -44,8 +48,8 @@ export function UpcomingEvents({
         {events.length === 0 ? (
           <EmptyState
             className="mt-10"
-            title="Segera hadir"
-            description="Jadwal kelas berikutnya sedang kami siapkan. Ikuti Instagram kami agar tidak ketinggalan pengumuman."
+            title={texts.emptyTitle}
+            description={texts.emptyDescription}
           />
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -59,7 +63,7 @@ export function UpcomingEvents({
 
         <div className="mt-8 sm:hidden">
           <Link href="/event" className={buttonStyles({ variant: "secondary", className: "w-full" })}>
-            Lihat Semua Event
+            Lihat {texts.buttonLabel}
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>

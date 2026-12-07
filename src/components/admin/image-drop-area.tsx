@@ -2,6 +2,7 @@
 
 import { useRef, useState, type DragEvent, type ReactNode } from "react";
 import { Loader2, Upload } from "lucide-react";
+import { MAX_VIDEO_BYTES, formatFileSize } from "@/lib/admin/media";
 import { uploadMediaFile } from "@/lib/admin/upload";
 import { cn } from "@/lib/utils/cn";
 
@@ -15,6 +16,7 @@ export function ImageDropArea({
   onUploaded,
   folder = "events",
   maxFiles = 1,
+  kind = "image",
   children,
   className,
 }: {
@@ -23,6 +25,8 @@ export function ImageDropArea({
   folder?: string;
   /** Berapa gambar yang boleh dijatuhkan sekaligus; sisanya diabaikan. */
   maxFiles?: number;
+  /** Jenis berkas yang diterima. "video": MP4 atau WEBM, maksimal 50 MB. */
+  kind?: "image" | "video";
   children: ReactNode;
   className?: string;
 }) {
@@ -43,9 +47,23 @@ export function ImageDropArea({
     if (uploading) return;
 
     const dropped = Array.from(event.dataTransfer.files);
-    const images = dropped.filter((file) => file.type.startsWith("image/"));
+    const images =
+      kind === "video"
+        ? dropped.filter((file) => file.type === "video/mp4" || file.type === "video/webm")
+        : dropped.filter((file) => file.type.startsWith("image/"));
     if (images.length === 0) {
-      setError("Hanya berkas gambar (JPG, PNG, WEBP, AVIF, GIF) yang bisa diunggah di sini.");
+      setError(
+        kind === "video"
+          ? "Hanya video MP4 atau WEBM yang bisa diunggah di sini. Video dari iPhone (MOV) perlu diubah ke MP4 dulu."
+          : "Hanya berkas gambar (JPG, PNG, WEBP, AVIF, GIF) yang bisa diunggah di sini.",
+      );
+      return;
+    }
+    const tooBig = kind === "video" ? images.find((file) => file.size > MAX_VIDEO_BYTES) : undefined;
+    if (tooBig) {
+      setError(
+        `"${tooBig.name}" terlalu besar (${formatFileSize(tooBig.size)}). Maksimal ${formatFileSize(MAX_VIDEO_BYTES)}. Pendekkan videonya, atau unggah ke YouTube lalu tempel tautannya.`,
+      );
       return;
     }
     if (maxFiles <= 0) {
@@ -105,12 +123,12 @@ export function ImageDropArea({
           {uploading ? (
             <>
               <Loader2 className="size-6 animate-spin" aria-hidden />
-              Mengunggah…
+              {kind === "video" ? "Mengunggah video… video besar bisa memakan waktu, jangan tutup halaman" : "Mengunggah…"}
             </>
           ) : (
             <>
               <Upload className="size-6" aria-hidden />
-              Lepaskan gambar di sini untuk mengunggah
+              {kind === "video" ? "Lepaskan video di sini untuk mengunggah" : "Lepaskan gambar di sini untuk mengunggah"}
             </>
           )}
         </div>

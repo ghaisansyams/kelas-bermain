@@ -7,14 +7,33 @@ import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { DecorScene } from "@/components/ui/playful";
 import { mainNav } from "@/data/site";
+import { FOOTER_DEFAULTS, HEADER_DEFAULTS, NOT_FOUND_DEFAULTS } from "@/lib/cms/home-defaults";
 import { getNavigationItems } from "@/lib/services/cms";
+import {
+  cmsText,
+  getCollectionItems,
+  getPageContent,
+  toFields,
+  toFooterContent,
+  toSiteIdentity,
+} from "@/lib/services/cms-website";
 
 export default async function NotFound() {
-  const navItems = await getNavigationItems();
+  const [navItems, global, footerLinkItems] = await Promise.all([
+    getNavigationItems(),
+    getPageContent("global"),
+    getCollectionItems("footer_links"),
+  ]);
+  const text = toFields(global.sections.errors, NOT_FOUND_DEFAULTS);
+  // Header dan footer sama dengan halaman lain, termasuk isian CMS-nya.
+  const identity = toSiteIdentity(global.sections.identity);
+  const footerLinks = footerLinkItems
+    .map((item) => ({ label: cmsText(item.content, "label"), href: cmsText(item.content, "href") }))
+    .filter((link) => link.label && link.href);
 
   return (
     <div className="kb-public contents">
-      <SiteHeader navItems={navItems} />
+      <SiteHeader navItems={navItems} identity={identity} labels={toFields(global.sections.header, HEADER_DEFAULTS)} />
       <div className="relative isolate flex-1 overflow-hidden">
       <DecorScene name="lost" />
       <Container
@@ -24,18 +43,13 @@ export default async function NotFound() {
       <LogoLockup className="h-24 motion-safe:animate-float-slow" />
 
       <p className="mt-8 text-6xl font-extrabold tracking-tight text-brand sm:text-7xl">404</p>
-      <h1 className="mt-3 text-2xl font-extrabold text-ink sm:text-3xl">
-        Halaman ini tidak ditemukan
-      </h1>
-      <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-muted">
-        Tautannya mungkin salah ketik, atau halaman yang kamu cari sudah dipindahkan. Coba
-        mulai lagi dari salah satu halaman berikut.
-      </p>
+      <h1 className="mt-3 text-2xl font-extrabold text-ink sm:text-3xl">{text.title}</h1>
+      <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-muted">{text.description}</p>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Link href="/" className={buttonStyles({ size: "lg", className: "w-full sm:w-auto" })}>
           <Home className="size-4" aria-hidden />
-          Kembali ke Beranda
+          {text.homeLabel}
         </Link>
         <Link
           href="/event"
@@ -46,7 +60,7 @@ export default async function NotFound() {
           })}
         >
           <Compass className="size-4" aria-hidden />
-          Lihat Event
+          {text.eventLabel}
         </Link>
       </div>
 
@@ -66,7 +80,12 @@ export default async function NotFound() {
       </nav>
       </Container>
       </div>
-      <SiteFooter />
+      <SiteFooter
+        identity={identity}
+        content={toFooterContent(global.sections.footer)}
+        texts={toFields(global.sections.footer, FOOTER_DEFAULTS)}
+        links={footerLinks}
+      />
     </div>
   );
 }

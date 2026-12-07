@@ -11,6 +11,7 @@ import {
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/container";
 import { DecorScene, WaveEdge } from "@/components/ui/playful";
+import { FOOTER_DEFAULTS } from "@/lib/cms/home-defaults";
 import { footerNav, siteConfig, socialLinks } from "@/data/site";
 import { certificatesEnabled } from "@/lib/features";
 
@@ -26,6 +27,8 @@ const socialIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
 export function SiteFooter({
   identity,
   content,
+  texts = FOOTER_DEFAULTS,
+  links,
 }: {
   identity?: {
     name: string;
@@ -41,9 +44,26 @@ export function SiteFooter({
     copyright: string;
     showWhatsapp: boolean;
   };
+  /** Teks footer lain dari CMS (Website → Footer). */
+  texts?: typeof FOOTER_DEFAULTS;
+  /** Tautan kolom Jelajahi dari CMS; kosong berarti memakai daftar bawaan. */
+  links?: { label: string; href: string }[];
 }) {
   const year = new Date().getFullYear();
   const email = identity?.email || siteConfig.email;
+  const instagramUrl =
+    identity?.social.find((item) => item.icon === "instagram")?.href || "https://instagram.com/kelasbermain.id";
+  const instagramHandle = `@${instagramUrl.replace(/\/+$/, "").split("/").pop()?.replace(/^@/, "") ?? "kelasbermain.id"}`;
+
+  // Alamat akun media sosial diambil dari CMS (Website → Identitas Website) kalau diisi;
+  // yang belum diisi memakai alamat bawaan.
+  const socials = socialLinks.map((social) => ({
+    ...social,
+    href:
+      social.icon === "mail"
+        ? `mailto:${email}`
+        : identity?.social.find((item) => item.icon === social.icon)?.href || social.href,
+  }));
 
   return (
     <footer className="relative isolate mt-24 overflow-hidden bg-canvas-deep/60">
@@ -57,14 +77,14 @@ export function SiteFooter({
               {content?.description || identity?.description || siteConfig.description}
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              {socialLinks.map((social) => {
+              {socials.map((social) => {
                 const Icon = socialIcons[social.icon] ?? Mail;
                 const tile =
                   "inline-flex size-11 items-center justify-center rounded-xl border border-line bg-surface text-ink-soft";
                 const label = `${social.label} — ${social.handle}`;
 
-                // Facebook has a page name but no URL yet, so it stays a
-                // plain tile rather than a link that goes nowhere.
+                // A channel without a URL stays a plain tile rather than a
+                // link that goes nowhere.
                 if (!social.href) {
                   return (
                     <span key={social.label} className={tile} title={label}>
@@ -92,13 +112,18 @@ export function SiteFooter({
             </div>
           </div>
 
-          {footerNav.map((group) => ({
-            ...group,
-            // Halaman unduh sertifikat hanya ada kalau fiturnya dinyalakan.
-            links: certificatesEnabled
-              ? [...group.links, { href: "/sertifikat", label: "Unduh Sertifikat" }]
-              : group.links,
-          })).map((group) => (
+          {footerNav.map((group) => {
+            const base = links && links.length > 0 ? links : group.links;
+            return {
+              ...group,
+              title: texts.exploreTitle || group.title,
+              // Halaman unduh sertifikat hanya ada kalau fiturnya dinyalakan.
+              links:
+                certificatesEnabled && !base.some((link) => link.href === "/sertifikat")
+                  ? [...base, { href: "/sertifikat", label: "Unduh Sertifikat" }]
+                  : base,
+            };
+          }).map((group) => (
             <nav key={group.title} className="md:col-span-3 lg:col-span-2" aria-label={group.title}>
               <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-ink">
                 {group.title}
@@ -132,21 +157,21 @@ export function SiteFooter({
                 </a>
               </p>
               <p className="leading-relaxed">
-                Area kegiatan:{" "}
-                <span className="font-semibold text-ink">{siteConfig.serviceArea}</span>
+                {texts.areaLabel}:{" "}
+                <span className="font-semibold text-ink">{texts.serviceArea}</span>
                 <br />
-                Lokasi berpindah mengikuti jadwal tiap kelas.
+                {texts.locationNote}
               </p>
-              <p className="text-xs">{siteConfig.officeHours}</p>
+              <p className="text-xs">{texts.officeHours}</p>
               <p className="text-xs leading-relaxed">
-                Pertanyaan paling cepat dijawab lewat direct message Instagram{" "}
+                {texts.dmNote}{" "}
                 <a
-                  href="https://instagram.com/kelasbermain.id"
+                  href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-brand hover:underline"
                 >
-                  @kelasbermain.id
+                  {instagramHandle}
                 </a>
                 .
               </p>
@@ -159,7 +184,7 @@ export function SiteFooter({
             {content?.copyright ||
               `© ${year} ${identity?.name || siteConfig.name}. Seluruh hak cipta dilindungi.`}
           </p>
-          <p>Dibangun untuk komunitas belajar di Indonesia.</p>
+          <p>{texts.credit}</p>
         </div>
       </Container>
     </footer>

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { EventExplorer } from "@/components/event/event-explorer";
 import { PageHeader } from "@/components/layout/page-header";
-import { PAGE_HEADINGS } from "@/lib/cms/home-defaults";
-import { getPageContent, toHeading } from "@/lib/services/cms-website";
+import { EMPTY_STATE_DEFAULTS, PAGE_HEADINGS } from "@/lib/cms/home-defaults";
+import { getPageContent, toFields, toHeading } from "@/lib/services/cms-website";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/data/site";
 import { getEvents } from "@/lib/services/content";
@@ -30,6 +30,7 @@ export const metadata: Metadata = {
 export default async function EventPage() {
   const [events, categories, pages] = await Promise.all([getEvents(), getEventCategories(), getPageContent("pages")]);
   const heading = toHeading(pages.sections.event, PAGE_HEADINGS.event);
+  const empty = toFields(pages.sections.event, EMPTY_STATE_DEFAULTS.event);
   const openCount = events.filter((event) => event.availability === "open").length;
 
   return (
@@ -52,7 +53,7 @@ export default async function EventPage() {
       />
 
       <Container className="py-10 sm:py-14">
-        <EventExplorer events={events} categories={categories.map((item) => item.name)} />
+        <EventExplorer events={events} categories={categories.map((item) => item.name)} empty={empty} />
       </Container>
     </>
   );

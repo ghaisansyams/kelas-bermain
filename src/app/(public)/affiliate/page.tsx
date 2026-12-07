@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { CalendarCheck, Percent, Share2, UserPlus, Wallet } from "lucide-react";
+import { CalendarCheck, CircleCheck, Percent, Share2, UserPlus, Wallet } from "lucide-react";
 import { AffiliateApplicationForm } from "@/components/affiliate/affiliate-application-form";
 import { PageHeader } from "@/components/layout/page-header";
-import { PAGE_HEADINGS } from "@/lib/cms/home-defaults";
-import { getPageContent, toHeading } from "@/lib/services/cms-website";
+import { AFFILIATE_DEFAULTS, AFFILIATE_STEP_DEFAULTS, PAGE_HEADINGS } from "@/lib/cms/home-defaults";
+import { cmsText, getCollectionItems, getPageContent, toFields, toHeading } from "@/lib/services/cms-website";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/data/site";
 import { COMMISSION_PER_PARTICIPANT } from "@/lib/config/affiliate";
@@ -22,31 +22,19 @@ export const metadata: Metadata = {
   },
 };
 
-const steps = [
-  {
-    icon: UserPlus,
-    title: "Daftar Affiliator",
-    body: "Isi data pendaftaran di bawah. Kode affiliate pribadimu diterbitkan setelah tim kami verifikasi.",
-  },
-  {
-    icon: Share2,
-    title: "Gabung Grup & Share",
-    body: "Tim menyiapkan flyer, caption, dan info kegiatan. Share ke keluarga, teman, atau media sosialmu.",
-  },
-  {
-    icon: Wallet,
-    title: `Komisi ${formatRupiah(COMMISSION_PER_PARTICIPANT)}/Peserta`,
-    body: "Setiap peserta yang daftar dan membayar memakai kodemu, kamu mendapat komisi.",
-  },
-  {
-    icon: CalendarCheck,
-    title: "Cair H-1",
-    body: "Komisi ditransfer ke rekening yang kamu daftarkan, sehari sebelum kegiatan berlangsung.",
-  },
-];
+/** Ikon per urutan langkah; teksnya dari CMS (Judul Halaman → Halaman Affiliate → Langkah Affiliate). */
+const STEP_ICONS = [UserPlus, Share2, Wallet, CalendarCheck, CircleCheck, CircleCheck, CircleCheck, CircleCheck];
 
 export default async function AffiliatePage() {
-  const heading = toHeading((await getPageContent("pages")).sections.affiliate, PAGE_HEADINGS.affiliate);
+  const [pages, stepItems] = await Promise.all([getPageContent("pages"), getCollectionItems("affiliate_steps")]);
+  const heading = toHeading(pages.sections.affiliate, PAGE_HEADINGS.affiliate);
+  const text = toFields(pages.sections.affiliate, AFFILIATE_DEFAULTS);
+  const cmsSteps = stepItems
+    .map((item) => ({ title: cmsText(item.content, "title"), description: cmsText(item.content, "description") }))
+    .filter((step) => step.title);
+  const steps = (cmsSteps.length > 0 ? cmsSteps : AFFILIATE_STEP_DEFAULTS(formatRupiah(COMMISSION_PER_PARTICIPANT))).map(
+    (step, index) => ({ ...step, icon: STEP_ICONS[index] ?? CircleCheck }),
+  );
   return (
     <>
       <PageHeader
@@ -72,7 +60,7 @@ export default async function AffiliatePage() {
                       Langkah {index + 1}
                     </p>
                     <p className="mt-0.5 text-sm font-extrabold text-ink">{step.title}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-muted">{step.body}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-muted">{step.description}</p>
                   </div>
                 </li>
               ))}
@@ -83,24 +71,16 @@ export default async function AffiliatePage() {
                 <Percent className="size-[1.125rem]" aria-hidden />
               </span>
               <div className="min-w-0">
-                <p className="text-sm font-extrabold text-ink">Bonus Affiliator</p>
-                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                  Ikut kegiatan Kelas Bermain sendiri? Affiliator aktif mendapat potongan
-                  harga khusus.
-                </p>
+                <p className="text-sm font-extrabold text-ink">{text.bonusTitle}</p>
+                <p className="mt-1 text-sm leading-relaxed text-ink-soft">{text.bonusText}</p>
               </div>
             </div>
           </div>
 
           <div className="lg:col-span-7">
             <div className="rounded-card border border-line bg-surface p-5 shadow-soft sm:p-7">
-              <h2 className="text-base font-extrabold text-ink sm:text-lg">
-                Form Pendaftaran Affiliator
-              </h2>
-              <p className="mt-1 text-sm text-muted">
-                Data rekening dipakai khusus untuk pencairan komisi dan hanya bisa dilihat
-                tim internal.
-              </p>
+              <h2 className="text-base font-extrabold text-ink sm:text-lg">{text.formTitle}</h2>
+              <p className="mt-1 text-sm text-muted">{text.formNote}</p>
               <div className="mt-6">
                 <AffiliateApplicationForm />
               </div>

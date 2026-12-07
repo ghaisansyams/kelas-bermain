@@ -6,15 +6,19 @@ import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { ACTIVITIES_EXTRA } from "@/lib/cms/home-defaults";
 import type { HeadingContent } from "@/lib/services/cms-website";
 import type { ActivityRecord } from "@/lib/types";
 
 export function ActivityPreview({
   activities,
   heading,
+  texts = ACTIVITIES_EXTRA,
 }: {
   activities: ActivityRecord[];
   heading: HeadingContent;
+  /** Tulisan tombol dari CMS (Halaman Depan → Yang Sudah Kami Jalankan). */
+  texts?: typeof ACTIVITIES_EXTRA;
 }) {
   return (
     <section className="relative isolate overflow-hidden py-16 sm:py-20">
@@ -30,7 +34,7 @@ export function ActivityPreview({
               href="/kegiatan"
               className={buttonStyles({ variant: "secondary", className: "hidden sm:inline-flex" })}
             >
-              Semua Kegiatan
+              {texts.buttonLabel}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           }
@@ -46,7 +50,7 @@ export function ActivityPreview({
 
         <div className="mt-8 sm:hidden">
           <Link href="/kegiatan" className={buttonStyles({ variant: "secondary", className: "w-full" })}>
-            Lihat Semua Kegiatan
+            Lihat {texts.buttonLabel}
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>

@@ -68,8 +68,9 @@ export function SectionHeading({
         className,
       )}
     >
-      <div className={cn("flex flex-col gap-3", centered ? "max-w-2xl" : "max-w-2xl")}>
-        {eyebrow ? step(0, <Eyebrow>{eyebrow}</Eyebrow>) : null}
+      <div className={cn("flex max-w-2xl flex-col gap-3", centered && "items-center")}>
+        {/* Rata tengah: tanpa garis tipis di depan label, supaya benar-benar di tengah. */}
+        {eyebrow ? step(0, <Eyebrow plain={centered}>{eyebrow}</Eyebrow>) : null}
         {step(
           1,
           <h2 className="text-[1.75rem] leading-[1.15] font-extrabold text-ink sm:text-4xl">

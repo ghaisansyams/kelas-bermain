@@ -238,7 +238,7 @@ export function toPillars(items: CollectionItem[]): PillarItem[] {
   return items.map((item) => ({
     title: str(item.content, "title"),
     description: str(item.content, "description"),
-    icon: str(item.content, "icon", "sparkles"),
+    icon: str(item.content, "icon", "compass"),
     accent: str(item.content, "accent", "brand"),
   }));
 }

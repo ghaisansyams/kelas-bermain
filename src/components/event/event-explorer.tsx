@@ -6,6 +6,7 @@ import { CalendarClock, CalendarX2, SlidersHorizontal } from "lucide-react";
 import { EventCard } from "@/components/event/event-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { EMPTY_STATE_DEFAULTS } from "@/lib/cms/home-defaults";
 import type { EventCategory, EventView } from "@/lib/types";
 import { cn } from "@/lib/utils/cn";
 
@@ -17,8 +18,11 @@ import { cn } from "@/lib/utils/cn";
 export function EventExplorer({
   events,
   categories,
+  empty = EMPTY_STATE_DEFAULTS.event,
 }: {
   events: EventView[];
+  /** Teks saat belum ada event sama sekali (CMS: Judul Halaman → Halaman Event). */
+  empty?: typeof EMPTY_STATE_DEFAULTS.event;
   /** Nama kategori sesuai urutan yang diatur admin. */
   categories: string[];
 }) {
@@ -45,14 +49,14 @@ export function EventExplorer({
     return (
       <EmptyState
         icon={<CalendarClock className="size-6" aria-hidden />}
-        title="Segera hadir"
-        description="Jadwal kelas berikutnya sedang kami siapkan. Ikuti kabar terbarunya di halaman Update."
+        title={empty.emptyTitle}
+        description={empty.emptyDescription}
         action={
           <Link
             href="/update"
             className="inline-flex min-h-10 items-center rounded-pill border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-brand/40 hover:text-brand"
           >
-            Lihat Update
+            {empty.emptyButton}
           </Link>
         }
       />

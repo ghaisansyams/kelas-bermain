@@ -35,6 +35,8 @@ function show(field: FieldDef | undefined, value: unknown): string {
     return field.options?.find((option) => option.value === String(value))?.label ?? clip(String(value));
   }
   if (field?.type === "image") return String(value).split("/").pop() || EMPTY;
+  // Video berkas tampil sebagai nama berkasnya; tautan YouTube apa adanya.
+  if (field?.type === "video" && String(value).startsWith("/")) return String(value).split("/").pop() || EMPTY;
   if (typeof value === "object") return clip(JSON.stringify(value));
   return clip(String(value)) || EMPTY;
 }

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { buttonStyles } from "@/components/ui/button";
 import { ActivityExplorer } from "@/components/kegiatan/activity-explorer";
 import { PageHeader } from "@/components/layout/page-header";
-import { PAGE_HEADINGS } from "@/lib/cms/home-defaults";
-import { getPageContent, toHeading } from "@/lib/services/cms-website";
+import { EMPTY_STATE_DEFAULTS, PAGE_HEADINGS } from "@/lib/cms/home-defaults";
+import { getPageContent, toFields, toHeading } from "@/lib/services/cms-website";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { siteConfig } from "@/data/site";
@@ -29,6 +29,7 @@ export default async function KegiatanPage() {
     getPageContent("pages"),
   ]);
   const heading = toHeading(pages.sections.kegiatan, PAGE_HEADINGS.kegiatan);
+  const empty = toFields(pages.sections.kegiatan, EMPTY_STATE_DEFAULTS.kegiatan);
   const participants = activities.reduce(
     (total, item) => total + item.participants,
     0,
@@ -60,14 +61,14 @@ export default async function KegiatanPage() {
           <ActivityExplorer activities={activities} />
         ) : (
           <EmptyState
-            title="Kegiatan segera hadir"
-            description="Dokumentasi kegiatan kami sedang disiapkan. Sementara itu, lihat jadwal kelas yang bisa kamu ikuti."
+            title={empty.emptyTitle}
+            description={empty.emptyDescription}
             action={
               <Link
                 href="/event"
                 className={buttonStyles({ variant: "secondary", size: "sm" })}
               >
-                Lihat Event
+                {empty.emptyButton}
               </Link>
             }
           />

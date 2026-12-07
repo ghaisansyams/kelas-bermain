@@ -99,11 +99,9 @@ const allSocialLinks: SocialLink[] = [
     icon: "tiktok",
   },
   {
-    // The team gave the page name but not its URL, and guessing one risks
-    // linking to somebody else's page. Rendered as plain text until asked.
     label: "Facebook",
     handle: "Kelas Bermain",
-    href: "",
+    href: "https://www.facebook.com/p/Kelas-Bermain-61592316987903/",
     icon: "facebook",
   },
 ];
@@ -126,7 +124,7 @@ export const socialLinks: SocialLink[] = allSocialLinks.filter(
 export interface Pillar {
   title: string;
   description: string;
-  icon: "compass" | "sparkles" | "footprints" | "message";
+  icon: "compass" | "mountain" | "footprints" | "message";
   accent: "brand" | "pine" | "sun" | "grape" | "leaf" | "sky";
 }
 
@@ -143,7 +141,7 @@ export const pillars: Pillar[] = [
     title: "Keberanian",
     description:
       "Mencoba hal baru dan mengeksplorasi lingkungan yang belum pernah didatangi, dengan pendampingan yang membuat anak merasa aman.",
-    icon: "sparkles",
+    icon: "mountain",
     accent: "brand",
   },
   {
