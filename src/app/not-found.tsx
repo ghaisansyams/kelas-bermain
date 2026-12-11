@@ -6,7 +6,6 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { DecorScene } from "@/components/ui/playful";
-import { mainNav } from "@/data/site";
 import { FOOTER_DEFAULTS, HEADER_DEFAULTS, NOT_FOUND_DEFAULTS } from "@/lib/cms/home-defaults";
 import { getNavigationItems } from "@/lib/services/cms";
 import {
@@ -66,7 +65,7 @@ export default async function NotFound() {
 
       <nav aria-label="Navigasi alternatif" className="mt-10 border-t border-line pt-6">
         <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2">
-          {mainNav.map((link) => (
+          {navItems.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
