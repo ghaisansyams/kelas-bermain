@@ -164,6 +164,8 @@ export default async function CustomerDetailPage({
       <Card>
         <h2 className="text-base font-extrabold text-ink">Data pendamping</h2>
         <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <Line label="Nama" value={customer.full_name} />
+          <Line label="No. Telepon" value={customer.whatsapp || "—"} />
           <Line label="Domisili" value={customer.domicile || "—"} />
           <Line label="Pekerjaan" value={customer.occupation || "—"} />
           <Line label="Mengetahui dari" value={customer.source || "—"} />
